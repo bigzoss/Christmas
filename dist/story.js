@@ -11,7 +11,7 @@ const pictures = {
   pedal: ['extra.webp', 1, '女生踩着单车往前冲，奶油色围巾在身后飞扬。'],
   scooter: ['extra.webp', 2, '两个人挤到一辆薄荷绿小电驴上。'],
   doorstep: ['extra.webp', 3, '两人并肩走向暖黄色的家门，单车停在雪地里的木栅栏旁。'],
-  postcard: ['christmas-tree.webp', null, '两人回到屋里，站在挂着金色星星、红色挂饰和暖灯的圣诞树旁。'],
+  postcard: ['christmas-tree.webp', null, '两人回到屋里，站在挂着金色星星和红色挂饰的圣诞树旁。'],
   wheelie: ['bonus.webp', 0, '单车前轮猛地翘起来，两个人吓了一跳。'],
   basket: ['bonus.webp', 1, '女生坐进单车前面的藤编车篮。'],
   spill: ['bonus.webp', 2, '前车篮掉进雪地，女生坐在旁边。'],
@@ -97,6 +97,11 @@ const coverArt = document.querySelector('#cover-art');
 const impact = document.querySelector('#impact');
 const dialogue = document.querySelector('#dialogue');
 const giftFields = document.querySelector('#gift-fields');
+const treeUnlit = document.querySelector('#tree-unlit');
+const treeLights = document.querySelector('#tree-lights');
+const treeStar = document.querySelector('#tree-star');
+const treeWish = document.querySelector('#tree-wish');
+const treeHint = document.querySelector('#tree-hint');
 const recipient = document.querySelector('#recipient');
 const sender = document.querySelector('#sender');
 const chapters = [...document.querySelectorAll('.chapters button')];
@@ -119,6 +124,19 @@ function setPicture(name) {
   const url = new URL('assets/' + file, document.baseURI).href;
   if (art.src !== url) art.src = url;
 }
+
+function setTreeLights(lit) {
+  stage.dataset.treeLit = String(lit);
+  treeLights.setAttribute('aria-pressed', String(lit));
+}
+
+function setTreeWish(open) {
+  treeStar.setAttribute('aria-expanded', String(open));
+  treeWish.hidden = !open;
+}
+
+treeLights.addEventListener('click', () => setTreeLights(stage.dataset.treeLit === 'false'));
+treeStar.addEventListener('click', () => setTreeWish(treeWish.hidden));
 
 function setImpact(text = '') {
   impact.textContent = text;
@@ -236,11 +254,17 @@ function show(next, {keyboard = false, keepControl = false, finish = false} = {}
   fare.hidden = next !== 'ticket';
   windowButton.hidden = next !== 'doorstep';
   coverArt.hidden = next !== 'cover';
-  giftFields.hidden = next !== 'postcard';
+  const atTree = next === 'postcard';
+  for (const element of [giftFields, treeUnlit, treeLights, treeStar, treeHint]) {
+    element.hidden = !atTree;
+  }
+  setTreeLights(true);
+  setTreeWish(false);
   syncNames();
   if (next === 'doorstep') {
     const inside = new Image();
     inside.src = 'assets/christmas-tree.webp';
+    if (!treeUnlit.hasAttribute('src')) treeUnlit.src = 'assets/christmas-tree-unlit.webp';
   }
   if (next === 'postcard') loadPostcardArt().catch(() => {});
 
