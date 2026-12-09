@@ -1,9 +1,12 @@
 const pictures = {
   cover: ['cover.webp', null, '雪夜的路灯下，两人裹着围巾，站在一辆薄荷绿单车旁。'],
-  wind: ['story.webp', 0, '风掀开女生的齐刘海，她挑着眉看向身旁的男生。'],
+  windReady: ['motion.webp', 0, '女生把脸缩进围巾，风吹动垂在身侧的围巾。'],
+  wind: ['motion.webp', 1, '风掀开女生的齐刘海，她挑着眉看向身旁的男生。'],
   kiss: ['story.webp', 1, '男生低下头，轻轻亲了一下女生的额头。'],
   fall: ['story.webp', 2, '单车倒在雪地上，女生坐在一小团雪里。'],
   home: ['story.webp', 3, '男生骑车载着女生，向雪夜里亮着灯的房子驶去。'],
+  lean: ['lean.webp', null, '女生踮起脚，朝男生凑近。'],
+  empty: ['motion.webp', 3, '路灯照着空荡荡的雪地。'],
   reply: ['extra.webp', 0, '女生踮起脚亲了男生一下，他惊讶地睁大了眼。'],
   pedal: ['extra.webp', 1, '女生踩着单车往前冲，奶油色围巾在身后飞扬。'],
   scooter: ['extra.webp', 2, '两个人挤到一辆薄荷绿小电驴上。'],
@@ -11,10 +14,11 @@ const pictures = {
   wheelie: ['bonus.webp', 0, '单车前轮猛地翘起来，两个人吓了一跳。'],
   basket: ['bonus.webp', 1, '女生坐进单车前面的藤编车篮。'],
   spill: ['bonus.webp', 2, '前车篮掉进雪地，女生坐在旁边。'],
-  ticket: ['bonus.webp', 3, '小电驴旁，一名交警递给两人一张罚单。']
+  ticket: ['ticket.webp', null, '小电驴旁，一名交警递给两人一张罚单。']
 };
 
 const greeting = '我记得那晚风有多大，也记得你把我载回了家。';
+const blessingLines = ['愿今后的每一个冬夜，', '都有一盏灯等你回家，也有人把手借你暖。'];
 const scenes = {
   cover: {
     title: '两个小土豆，<br><em>蹬回家了</em>', copy: '<p>月黑风高。<br>两个小土豆冻得直哆嗦。</p>',
@@ -22,7 +26,7 @@ const scenes = {
   },
   wind: {
     title: '风还能<em>再大点？</em>', copy: '<p>她缩进围巾里。他刚想伸手替她拨一拨刘海，风先到了。</p>',
-    pic: 'cover', caption: '路灯下 · 风来了', chapter: 'wind', label: '第一幕', actions: [['风再大点', 'gust']]
+    pic: 'windReady', caption: '路灯下 · 风来了', chapter: 'wind', label: '第一幕', actions: [['风再大点', 'gust']]
   },
   gust: {
     title: '刘海，<br><em>起飞。</em>', copy: '<p>呼——刘海全掀起来了。</p><p class="line">男生：「这下不用扒拉了。」</p>',
@@ -46,11 +50,15 @@ const scenes = {
     actions: [['你载我', 'home'], ['要不扫个小电驴', 'wheelie']]
   },
   home: {
-    title: '走，<br><em>回家。</em>', copy: '<p>男生扶起车，一下就骑稳了。她坐在后座，把冻僵的手揣进了他的外套口袋。</p>',
-    pic: 'home', caption: '回家的路 · 窗里有光', chapter: 'home', label: '第四幕', actions: [['收下圣诞明信片', 'postcard']]
+    title: '走，<br><em>回家。</em>', copy: '<p class="line">男生：「上来，这回我骑。」</p><p>车一下就骑稳了。她坐在后座，把冻僵的手揣进他的外套口袋。</p>',
+    pic: 'home', caption: '回家的路 · 雪还在下', chapter: 'home', label: '第四幕', actions: [['骑到门口', 'doorstep']]
+  },
+  doorstep: {
+    title: '到家<em>啦。</em>', copy: '<p>车停在门口。两个人跺跺脚上的雪，一起往窗里看。</p>',
+    pic: 'postcard', caption: '12 月 24 日 · 家门口', chapter: 'home', label: '第四幕', actions: [['点亮窗灯', 'postcard']]
   },
   postcard: {
-    title: '给一起<br><em>回家的人。</em>', copy: '<p>' + greeting + '</p><p class="line">圣诞快乐。</p>',
+    title: '<em>圣诞快乐。</em>', copy: '<p id="greeting-to" class="signature" hidden></p><p>' + greeting + '</p><p class="blessing">' + blessingLines.join('') + '</p><p id="greeting-from" class="signature" hidden></p>',
     pic: 'postcard', caption: '12 月 24 日 · 圣诞明信片', chapter: 'home', label: '完',
     actions: [['保存明信片', 'download'], ['从头再看', 'cover']]
   },
@@ -84,15 +92,133 @@ const stage = document.querySelector('#stage');
 const art = document.querySelector('#art');
 const fare = document.querySelector('#fare');
 const windowButton = document.querySelector('#window-button');
+const coverArt = document.querySelector('#cover-art');
+const impact = document.querySelector('#impact');
+const dialogue = document.querySelector('#dialogue');
+const giftFields = document.querySelector('#gift-fields');
+const recipient = document.querySelector('#recipient');
+const sender = document.querySelector('#sender');
 const chapters = [...document.querySelectorAll('.chapters button')];
+const cardPreview = document.querySelector('#card-preview');
+const cardImage = document.querySelector('#card-image');
+const cardDownload = document.querySelector('#card-download');
+let cardUrl;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let current = 'cover';
+let sequence = 0;
+let playing = false;
+let postcardArt;
 
-function show(next) {
-  if (next === current) return;
+function setPicture(name) {
+  const [file, tile, alt] = pictures[name];
+  art.alt = alt;
+  art.classList.toggle('sheet', tile !== null);
+  stage.dataset.col = tile === null ? '' : tile % 2;
+  stage.dataset.row = tile === null ? '' : Math.floor(tile / 2);
+  const url = new URL('assets/' + file, document.baseURI).href;
+  if (art.src !== url) art.src = url;
+}
+
+function setImpact(text = '') {
+  impact.textContent = text;
+  impact.hidden = !text;
+}
+
+function setDialogue(text = '') {
+  dialogue.textContent = text;
+  dialogue.hidden = !text;
+}
+
+function syncNames() {
+  if (current !== 'postcard') return;
+  for (const [id, prefix, value] of [
+    ['#greeting-to', '给 ', recipient.value.trim()],
+    ['#greeting-from', '—— ', sender.value.trim()]
+  ]) {
+    const line = document.querySelector(id);
+    line.textContent = value ? prefix + value : '';
+    line.hidden = !value;
+  }
+}
+
+function loadPostcardArt() {
+  if (postcardArt) return postcardArt;
+  postcardArt = new Promise((resolve, reject) => {
+    const source = document.createElement('script');
+    source.src = 'assets/postcard-art.js';
+    source.addEventListener('error', reject, {once: true});
+    source.addEventListener('load', () => {
+      const image = new Image();
+      image.addEventListener('load', () => resolve(image), {once: true});
+      image.addEventListener('error', reject, {once: true});
+      image.src = window.postcardArtwork;
+    }, {once: true});
+    document.head.append(source);
+  }).catch((error) => {
+    postcardArt = undefined;
+    throw error;
+  });
+  return postcardArt;
+}
+
+function previewPostcard(image) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1200;
+  canvas.height = 1334;
+  const ctx = canvas.getContext('2d');
+  const to = recipient.value.trim();
+  const from = sender.value.trim();
+  ctx.fillStyle = '#f7f0e4';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.strokeStyle = '#b19d82';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(29, 29, 1142, 1276);
+  ctx.drawImage(image, 61, 61, 1078, 718);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  function write(text, y, font, color) {
+    ctx.font = font;
+    ctx.fillStyle = color;
+    ctx.fillText(text, 600, y, 1030);
+  }
+  const sans = '"Microsoft YaHei", "PingFang SC", sans-serif';
+  write('MERRY CHRISTMAS', 827, 'bold 29px Georgia, serif', '#9f392c');
+  write('圣诞快乐', 893, 'bold 54px ' + sans, '#9f392c');
+  if (to) write('给 ' + to, 955, '27px ' + sans, '#6f6252');
+  write('我记得那晚风有多大，也记得你把我载回了家。', 1017, '34px ' + sans, '#25302c');
+  blessingLines.forEach((line, index) => write(line, 1084 + index * 48, '33px ' + sans, '#84291f'));
+  write(from ? '—— ' + from : '12 月 24 日 · 两个小土豆', 1228, '26px ' + sans, '#6f6252');
+  const data = canvas.toDataURL('image/png').split(',')[1];
+  const bytes = Uint8Array.from(atob(data), (character) => character.charCodeAt(0));
+  if (cardUrl) URL.revokeObjectURL(cardUrl);
+  cardUrl = URL.createObjectURL(new Blob([bytes], {type: 'image/png'}));
+  cardImage.src = cardUrl;
+  cardDownload.href = cardUrl;
+  cardPreview.showModal();
+}
+
+async function save(button) {
+  button.disabled = true;
+  status.textContent = '';
+  try {
+    const image = await loadPostcardArt();
+    if (current !== 'postcard') return;
+    previewPostcard(image);
+  } catch {
+    if (current === 'postcard') status.textContent = '明信片生成失败，请再试一次。';
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function show(next, {keyboard = false, keepControl = false, finish = false} = {}) {
+  if (!Object.hasOwn(scenes, next)) return;
+  const previous = scenes[current];
   const scene = scenes[next];
-  if (!scene) return;
+  const sameChapter = previous.chapter === scene.chapter;
+  ++sequence;
+  playing = false;
   current = next;
-  const [file, tile, alt] = pictures[scene.pic];
 
   title.innerHTML = scene.title;
   copy.innerHTML = scene.copy;
@@ -102,29 +228,25 @@ function show(next) {
   document.querySelector('#count').textContent = scene.label;
   stage.classList.remove('turn');
   stage.dataset.scene = next;
-  art.alt = alt;
-  art.classList.toggle('sheet', tile !== null);
-  stage.dataset.col = tile === null ? '' : tile % 2;
-  stage.dataset.row = tile === null ? '' : Math.floor(tile / 2);
-  if (!art.src.endsWith('/' + file)) art.src = 'assets/' + file;
+  stage.dataset.motion = next === 'ticket' ? 'ticket' : '';
+  setPicture(scene.pic);
+  setImpact(finish && next === 'reply' ? '吧唧！' : '');
+  setDialogue(finish && next === 'gust' ? '这下不用扒拉了。' : '');
   fare.hidden = next !== 'ticket';
-  windowButton.hidden = next !== 'home';
-  requestAnimationFrame(() => stage.classList.add('turn'));
+  windowButton.hidden = next !== 'doorstep';
+  coverArt.hidden = next !== 'cover';
+  giftFields.hidden = next !== 'postcard';
+  syncNames();
+  if (next === 'postcard') loadPostcardArt().catch(() => {});
 
+  if (!finish) requestAnimationFrame(() => stage.classList.add('turn'));
   actions.replaceChildren(...scene.actions.map(([label, to], index) => {
-    if (to === 'download') {
-      const link = document.createElement('a');
-      link.className = 'button primary';
-      link.href = 'assets/postcard.png';
-      link.download = '两个小土豆-圣诞明信片.png';
-      link.textContent = label;
-      return link;
-    }
     const button = document.createElement('button');
     button.type = 'button';
     button.className = index === 0 ? 'button primary' : 'button secondary';
     button.textContent = label;
-    button.dataset.to = to;
+    if (to === 'download') button.addEventListener('click', () => save(button));
+    else button.dataset.to = to;
     return button;
   }));
 
@@ -132,14 +254,68 @@ function show(next) {
     if (button.dataset.to === scene.chapter) button.setAttribute('aria-current', 'step');
     else button.removeAttribute('aria-current');
   }
-  title.focus({preventScroll: true});
-  if (window.scrollY > 30) window.scrollTo(0, 0);
+  if (keyboard) {
+    const target = keepControl ? actions.querySelector('button') : title;
+    target.focus({preventScroll: true});
+  }
+  if (!sameChapter && !keepControl && stage.getBoundingClientRect().bottom < 90) {
+    stage.scrollIntoView({block: 'nearest'});
+  }
 }
 
+const effects = {
+  gust: [
+    [0, 'windReady', 'scarf'],
+    [310, 'wind', 'bangs'],
+    [450, 'wind', 'still', '', '这下不用扒拉了。'],
+    [290]
+  ],
+  reply: [
+    [0, 'lean', 'lean'],
+    [320, 'reply', 'contact', '吧唧！'],
+    [420]
+  ],
+  fall: [
+    [0, 'pedal', 'tip'],
+    [340, 'empty', 'silence'],
+    [410, 'fall', 'snow', '噗！'],
+    [410]
+  ]
+};
+
+async function play(next, options) {
+  if (playing) return;
+  if (reducedMotion.matches) {
+    show(next, options);
+    return;
+  }
+  playing = true;
+  const token = ++sequence;
+  actions.querySelectorAll('button').forEach((button) => { button.disabled = true; });
+  for (const [delay, picture, phase, sound, speech] of effects[next]) {
+    if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
+    if (token !== sequence) return;
+    if (picture) {
+      stage.dataset.motion = phase;
+      setPicture(picture);
+      setImpact(sound);
+      setDialogue(speech);
+    }
+  }
+  show(next, {...options, finish: true});
+}
+
+cardPreview.addEventListener('close', () => {
+  actions.querySelector('button')?.focus({preventScroll: true});
+});
+giftFields.addEventListener('input', syncNames);
 document.addEventListener('click', (event) => {
   const button = event.target.closest('button[data-to]');
   if (!button) return;
-  show(button.dataset.to);
+  const next = button.dataset.to;
+  const options = {keyboard: event.detail === 0, keepControl: actions.contains(button)};
+  if (options.keepControl && Object.hasOwn(effects, next)) play(next, options);
+  else show(next, options);
 });
 
 const snow = document.querySelector('.snow');
@@ -153,7 +329,7 @@ for (let n = 0; n < 20; n++) {
   snow.append(flake);
 }
 
-for (const file of ['story.webp', 'extra.webp', 'bonus.webp']) {
+for (const file of ['story.webp', 'extra.webp', 'bonus.webp', 'motion.webp', 'ticket.webp', 'lean.webp']) {
   const image = new Image();
   image.src = 'assets/' + file;
 }

@@ -27,15 +27,26 @@
           <p class="kicker"><span aria-hidden="true"></span><span id="kicker">圣诞互动漫画</span></p>
           <h1 id="title" tabindex="-1">两个小土豆，<br><em>蹬回家了</em></h1>
           <div id="story-copy" class="story-copy"><p>月黑风高。<br>两个小土豆冻得直哆嗦。</p></div>
+          <fieldset class="gift-fields" id="gift-fields" hidden>
+            <legend>给这张明信片署名</legend>
+            <label>收件人昵称 <span>选填</span><input type="text" id="recipient" maxlength="20" placeholder="给一起回家的人"></label>
+            <label>落款 <span>选填</span><input type="text" id="sender" maxlength="20" placeholder="来自另一只小土豆"></label>
+          </fieldset>
           <div id="actions" class="actions"><button type="button" class="button primary" data-to="wind">翻开漫画</button></div>
           <p class="status" id="status" role="status"></p>
         </div>
         <figure class="picture">
           <div id="stage" class="stage" data-scene="cover">
             <img id="art" src="assets/cover.webp" alt="雪夜路灯下，两个裹着围巾的小土豆站在单车旁。" width="1536" height="1024" draggable="false">
+            <div class="scarf-motion" aria-hidden="true"></div>
             <div class="snow" aria-hidden="true"></div>
+            <div class="gust-lines" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="window-glow" aria-hidden="true"></div>
+            <div id="impact" class="impact" aria-hidden="true" hidden></div>
+            <div id="dialogue" class="dialogue" hidden></div>
+            <button type="button" id="cover-art" class="cover-art" data-to="wind" aria-label="点击封面插画开始阅读"><span aria-hidden="true">点图开始</span></button>
             <div id="fare" class="fare" hidden aria-label="漫画罚单，50元"><span>雪夜违章罚单</span><strong>¥50</strong><small>圣诞番外专用</small></div>
-            <button type="button" id="window-button" class="window-button" data-to="postcard" hidden>点亮窗灯</button>
+            <button type="button" id="window-button" class="window-button" data-to="postcard" aria-label="点亮画里的窗灯" hidden>点亮窗灯</button>
           </div>
           <figcaption><span id="caption">12 月 24 日 · 雪夜</span><span id="count" aria-hidden="true">封面</span></figcaption>
         </figure>
@@ -50,5 +61,16 @@
     </main>
     <footer><span>平安夜 · 送给一起回家的人</span><span lang="en">MERRY CHRISTMAS</span></footer>
   </div>
+  <dialog class="card-preview" id="card-preview" aria-labelledby="preview-title">
+    <div class="preview-header">
+      <h2 id="preview-title">圣诞明信片</h2>
+      <form method="dialog"><button type="submit" class="button secondary">关闭</button></form>
+    </div>
+    <img id="card-image" alt="含圣诞祝福、收件人昵称和落款的明信片">
+    <div class="preview-actions">
+      <a id="card-download" class="button primary" download="两个小土豆-圣诞明信片.png">下载 PNG</a>
+      <span>手机也可以长按图片保存</span>
+    </div>
+  </dialog>
 </body>
 </html>
