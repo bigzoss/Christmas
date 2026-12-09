@@ -10,7 +10,8 @@ const pictures = {
   reply: ['extra.webp', 0, '女生踮起脚亲了男生一下，他惊讶地睁大了眼。'],
   pedal: ['extra.webp', 1, '女生踩着单车往前冲，奶油色围巾在身后飞扬。'],
   scooter: ['extra.webp', 2, '两个人挤到一辆薄荷绿小电驴上。'],
-  postcard: ['extra.webp', 3, '两人并肩走向暖黄色的家门，单车停在雪地里的木栅栏旁。'],
+  doorstep: ['extra.webp', 3, '两人并肩走向暖黄色的家门，单车停在雪地里的木栅栏旁。'],
+  postcard: ['christmas-tree.webp', null, '两人回到屋里，站在挂着金色星星、红色挂饰和暖灯的圣诞树旁。'],
   wheelie: ['bonus.webp', 0, '单车前轮猛地翘起来，两个人吓了一跳。'],
   basket: ['bonus.webp', 1, '女生坐进单车前面的藤编车篮。'],
   spill: ['bonus.webp', 2, '前车篮掉进雪地，女生坐在旁边。'],
@@ -55,7 +56,7 @@ const scenes = {
   },
   doorstep: {
     title: '到家<em>啦。</em>', copy: '<p>车停在门口。两个人跺跺脚上的雪，一起往窗里看。</p>',
-    pic: 'postcard', caption: '12 月 24 日 · 家门口', chapter: 'home', label: '第四幕', actions: [['点亮窗灯', 'postcard']]
+    pic: 'doorstep', caption: '12 月 24 日 · 家门口', chapter: 'home', label: '第四幕', actions: [['点亮窗灯', 'postcard']]
   },
   postcard: {
     title: '<em>圣诞快乐。</em>', copy: '<p id="greeting-to" class="signature" hidden></p><p>' + greeting + '</p><p class="blessing">' + blessingLines.join('') + '</p><p id="greeting-from" class="signature" hidden></p>',
@@ -237,6 +238,10 @@ function show(next, {keyboard = false, keepControl = false, finish = false} = {}
   coverArt.hidden = next !== 'cover';
   giftFields.hidden = next !== 'postcard';
   syncNames();
+  if (next === 'doorstep') {
+    const inside = new Image();
+    inside.src = 'assets/christmas-tree.webp';
+  }
   if (next === 'postcard') loadPostcardArt().catch(() => {});
 
   if (!finish) requestAnimationFrame(() => stage.classList.add('turn'));

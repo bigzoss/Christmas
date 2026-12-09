@@ -73,7 +73,6 @@ h1:focus { outline: none; }
 .stage[data-col="1"] img.sheet { right: 0; }
 .stage[data-row="0"] img.sheet { top: 0; }
 .stage[data-row="1"] img.sheet { bottom: 0; }
-.stage[data-scene="postcard"]::after { content: ""; position: absolute; inset: 8px; pointer-events: none; border: 1px solid #fff6d7a6; }
 .snow { pointer-events: none; position: absolute; inset: 0; overflow: hidden; }
 .flake { position: absolute; top: -6px; width: var(--size); height: var(--size); border-radius: 50%; background: #fff4dc; opacity: .53; animation: drift var(--duration) var(--delay) linear infinite; }
 @keyframes drift { to { transform: translate3d(50px, 720px, 0); } }
@@ -155,10 +154,9 @@ footer span[lang] { font: 700 .78rem Georgia, serif; letter-spacing: .18em; }
 @keyframes impact { from { opacity: 0; transform: scale(.6) rotate(-19deg); } to { opacity: 1; transform: scale(1) rotate(-11deg); } }
 .dialogue { right: 5%; bottom: 8%; max-width: 88%; background: #fff6e4; color: var(--ink); padding: .34em .72em; border: 1px solid #a98e69; border-radius: 3px; box-shadow: 3px 3px 0 #291b1c65; font: 700 clamp(.875rem, 1.65vw, 1.24rem)/1.55 var(--serif); animation: reveal .23s ease-out; }
 .stage[data-scene="doorstep"] .window-glow { background: radial-gradient(ellipse 37% 60% at 38% 30%, #101d3cb3, #101d3422 90%, transparent); }
-.stage[data-scene="postcard"] .window-glow { background: radial-gradient(ellipse 52% 65% at 39% 31%, #ffc17768, transparent 75%); mix-blend-mode: screen; animation: light-up 1.2s ease-out both; }
+.stage[data-scene="postcard"] .window-glow { background: radial-gradient(ellipse 37% 63% at 36% 43%, #ffc17765, transparent 79%); mix-blend-mode: screen; animation: light-up 1.2s ease-out both; }
 @keyframes light-up { 0% { opacity: .1; } 34% { opacity: 1; } 100% { opacity: .44; } }
 .stage[data-scene="doorstep"] .window-button { right: auto; left: 34%; bottom: auto; top: 37%; padding-inline: .75em; font-size: .875rem; }
-.stage[data-scene="postcard"]::after { z-index: 1; }
 .fare { z-index: 2; animation: ticket .79s .09s cubic-bezier(.18,.67,.29,1.05) both; }
 @keyframes ticket {
   0% { opacity: 0; transform: translate(-420%, -190%) rotate(-35deg) scale(.65); }
@@ -202,3 +200,4 @@ footer span[lang] { font: 700 .78rem Georgia, serif; letter-spacing: .18em; }
 }
 .preview-actions { flex-wrap: wrap; justify-content: flex-start; }
 .preview-actions span { font-size: .875rem; color: var(--muted); }
+.stage[data-scene="postcard"] .snow { display: none; }
