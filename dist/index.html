@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f0e4">
+  <meta name="description" content="月黑风高，两个小土豆冻得直哆嗦。一部可以点着看的圣诞漫画。">
+  <title>两个小土豆，蹬回家了</title>
+  <link rel="preload" href="assets/cover.webp" as="image">
+  <link rel="stylesheet" href="style.css">
+  <script src="story.js" defer></script>
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <button class="brand" id="cover-button" type="button" data-to="cover" aria-label="两个小土豆，返回封面">
+        <span class="brand-mark" aria-hidden="true">✳</span><span>两个小土豆</span>
+      </button>
+      <button class="sound" id="sound-button" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path class="sound-off" d="m16 10 5 5m0-5-5 5"/><path class="sound-on" d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg>
+        <span>开启音乐</span>
+      </button>
+    </header>
+    <main id="main">
+      <section class="spread" aria-labelledby="title">
+        <div class="copy">
+          <p class="kicker"><span aria-hidden="true"></span><span id="kicker">圣诞互动漫画</span></p>
+          <h1 id="title" tabindex="-1">两个小土豆，<br><em>蹬回家了</em></h1>
+          <div id="story-copy" class="story-copy"><p>月黑风高。<br>两个小土豆冻得直哆嗦。</p></div>
+          <div id="actions" class="actions"><button type="button" class="button primary" data-to="wind">翻开漫画</button></div>
+          <p class="status" id="status" role="status"></p>
+        </div>
+        <figure class="picture">
+          <div id="stage" class="stage" data-scene="cover">
+            <img id="art" src="assets/cover.webp" alt="雪夜路灯下，两个裹着围巾的小土豆站在单车旁。" width="1536" height="1024" draggable="false">
+            <div class="snow" aria-hidden="true"></div>
+            <div id="fare" class="fare" hidden aria-label="漫画罚单，50元"><span>雪夜违章罚单</span><strong>¥50</strong><small>圣诞番外专用</small></div>
+            <button type="button" id="window-button" class="window-button" data-to="postcard" hidden>点亮窗灯</button>
+          </div>
+          <figcaption><span id="caption">12 月 24 日 · 雪夜</span><span id="count" aria-hidden="true">封面</span></figcaption>
+        </figure>
+      </section>
+      <nav class="chapters" aria-label="漫画章节">
+        <button type="button" data-to="cover" aria-current="step">封面</button>
+        <button type="button" data-to="wind">大风</button>
+        <button type="button" data-to="kiss">吧唧</button>
+        <button type="button" data-to="pedal">单车</button>
+        <button type="button" data-to="home">回家</button>
+      </nav>
+    </main>
+    <footer><span>平安夜 · 送给一起回家的人</span><span lang="en">MERRY CHRISTMAS</span></footer>
+  </div>
+</body>
+</html>
