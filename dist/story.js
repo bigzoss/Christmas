@@ -61,7 +61,7 @@ const scenes = {
   postcard: {
     title: '<em>圣诞快乐。</em>', copy: '<p id="greeting-to" class="signature" hidden></p><p>' + greeting + '</p><p class="blessing">' + blessingLines.join('') + '</p><p id="greeting-from" class="signature" hidden></p>',
     pic: 'postcard', caption: '12 月 24 日 · 圣诞明信片', chapter: 'home', label: '完',
-    actions: [['保存明信片', 'download'], ['从头再看', 'cover']]
+    actions: [['拆开树下的礼物', 'gift'], ['从头再看', 'cover']]
   },
   wheelie: {
     title: '怎么还<em>翘起来了？</em>', copy: '<p>话还没说完，她先扶着单车试了一下。后轮没动，前轮倒是起来了。</p>',
@@ -102,6 +102,8 @@ const treeLights = document.querySelector('#tree-lights');
 const treeStar = document.querySelector('#tree-star');
 const treeWish = document.querySelector('#tree-wish');
 const treeHint = document.querySelector('#tree-hint');
+const treeGift = document.querySelector('#tree-gift');
+const panelVideo = document.querySelector('#panel-video');
 const recipient = document.querySelector('#recipient');
 const sender = document.querySelector('#sender');
 const chapters = [...document.querySelectorAll('.chapters button')];
@@ -114,6 +116,10 @@ let current = 'cover';
 let sequence = 0;
 let playing = false;
 let postcardArt;
+let cancelVideo;
+let treeReveal;
+const panelClips = {wind: 'wind', kiss: 'kiss', pedal: 'fall', doorstep: 'tree'};
+const motionClips = {gust: 'wind', reply: 'kiss', fall: 'fall'};
 
 function setPicture(name) {
   const [file, tile, alt] = pictures[name];
@@ -123,6 +129,53 @@ function setPicture(name) {
   stage.dataset.row = tile === null ? '' : Math.floor(tile / 2);
   const url = new URL('assets/' + file, document.baseURI).href;
   if (art.src !== url) art.src = url;
+}
+
+function cueClip(name) {
+  const url = new URL('assets/clip-' + name + '.mp4', document.baseURI).href;
+  if (panelVideo.src !== url) {
+    panelVideo.preload = 'auto';
+    panelVideo.src = url;
+  }
+}
+
+function stopClip() {
+  cancelVideo?.();
+  panelVideo.pause();
+  panelVideo.hidden = true;
+  stage.dataset.clip = '';
+}
+
+function playClip(name) {
+  stopClip();
+  cueClip(name);
+  if (panelVideo.readyState) panelVideo.currentTime = 0;
+  panelVideo.hidden = false;
+
+  return new Promise((resolve) => {
+    const listeners = new AbortController();
+    const options = {once: true, signal: listeners.signal};
+    let timer = setTimeout(() => finish(false), 1300);
+
+    function finish(completed) {
+      if (listeners.signal.aborted) return;
+      clearTimeout(timer);
+      listeners.abort();
+      cancelVideo = undefined;
+      if (!completed) stopClip();
+      resolve(completed);
+    }
+
+    cancelVideo = () => finish(false);
+    panelVideo.addEventListener('playing', () => {
+      stage.dataset.clip = name;
+      clearTimeout(timer);
+      timer = setTimeout(() => finish(false), 2700);
+    }, options);
+    panelVideo.addEventListener('ended', () => finish(true), options);
+    panelVideo.addEventListener('error', () => finish(false), options);
+    panelVideo.play().catch(cancelVideo);
+  });
 }
 
 function setTreeLights(lit) {
@@ -135,8 +188,55 @@ function setTreeWish(open) {
   treeWish.hidden = !open;
 }
 
-treeLights.addEventListener('click', () => setTreeLights(stage.dataset.treeLit === 'false'));
+async function toggleTree() {
+  if (treeLights.getAttribute('aria-busy') === 'true') return;
+  if (stage.dataset.treeLit === 'true') {
+    setTreeLights(false);
+    return;
+  }
+  if (reducedMotion.matches) {
+    setTreeLights(true);
+    return;
+  }
+  treeLights.setAttribute('aria-busy', 'true');
+  const token = sequence;
+  const completed = await playClip('tree');
+  if (token !== sequence) return;
+  if (!completed && treeUnlit.animate) {
+    treeReveal = treeUnlit.animate(
+      [{clipPath: 'inset(0)'}, {clipPath: 'inset(0 0 100% 0)'}],
+      {duration: 820, easing: 'ease-in-out', fill: 'forwards'}
+    );
+    await treeReveal.finished.catch(() => {});
+  }
+  if (token !== sequence) return;
+  setTreeLights(true);
+  treeReveal?.cancel();
+  treeReveal = undefined;
+  stopClip();
+  treeLights.removeAttribute('aria-busy');
+}
+
+function openGift(keyboard) {
+  if (current !== 'postcard') return;
+  giftFields.hidden = false;
+  treeGift.setAttribute('aria-expanded', 'true');
+  const giftAction = actions.querySelector('[data-to="gift"]');
+  if (giftAction) {
+    delete giftAction.dataset.to;
+    giftAction.textContent = '保存明信片';
+    giftAction.removeAttribute('aria-expanded');
+    giftAction.removeAttribute('aria-controls');
+    giftAction.addEventListener('click', () => save(giftAction));
+  }
+  loadPostcardArt().catch(() => {});
+  if (keyboard) recipient.focus();
+  else giftFields.scrollIntoView({block: 'nearest'});
+}
+
+treeLights.addEventListener('click', toggleTree);
 treeStar.addEventListener('click', () => setTreeWish(treeWish.hidden));
+treeGift.addEventListener('click', (event) => openGift(event.detail === 0));
 
 function setImpact(text = '') {
   impact.textContent = text;
@@ -237,6 +337,9 @@ function show(next, {keyboard = false, keepControl = false, finish = false} = {}
   const sameChapter = previous.chapter === scene.chapter;
   ++sequence;
   playing = false;
+  stopClip();
+  treeReveal?.cancel();
+  treeReveal = undefined;
   current = next;
 
   title.innerHTML = scene.title;
@@ -255,18 +358,21 @@ function show(next, {keyboard = false, keepControl = false, finish = false} = {}
   windowButton.hidden = next !== 'doorstep';
   coverArt.hidden = next !== 'cover';
   const atTree = next === 'postcard';
-  for (const element of [giftFields, treeUnlit, treeLights, treeStar, treeHint]) {
+  for (const element of [treeUnlit, treeLights, treeStar, treeHint, treeGift]) {
     element.hidden = !atTree;
   }
-  setTreeLights(true);
+  giftFields.hidden = true;
+  treeGift.setAttribute('aria-expanded', 'false');
+  treeLights.removeAttribute('aria-busy');
+  setTreeLights(false);
   setTreeWish(false);
   syncNames();
+  if (Object.hasOwn(panelClips, next) && !reducedMotion.matches) cueClip(panelClips[next]);
   if (next === 'doorstep') {
     const inside = new Image();
     inside.src = 'assets/christmas-tree.webp';
     if (!treeUnlit.hasAttribute('src')) treeUnlit.src = 'assets/christmas-tree-unlit.webp';
   }
-  if (next === 'postcard') loadPostcardArt().catch(() => {});
 
   if (!finish) requestAnimationFrame(() => stage.classList.add('turn'));
   actions.replaceChildren(...scene.actions.map(([label, to], index) => {
@@ -274,8 +380,11 @@ function show(next, {keyboard = false, keepControl = false, finish = false} = {}
     button.type = 'button';
     button.className = index === 0 ? 'button primary' : 'button secondary';
     button.textContent = label;
-    if (to === 'download') button.addEventListener('click', () => save(button));
-    else button.dataset.to = to;
+    button.dataset.to = to;
+    if (to === 'gift') {
+      button.setAttribute('aria-controls', 'gift-fields');
+      button.setAttribute('aria-expanded', 'false');
+    }
     return button;
   }));
 
@@ -321,6 +430,13 @@ async function play(next, options) {
   playing = true;
   const token = ++sequence;
   actions.querySelectorAll('button').forEach((button) => { button.disabled = true; });
+  const completed = await playClip(motionClips[next]);
+  if (token !== sequence) return;
+  if (completed) {
+    show(next, {...options, finish: true});
+    if (next === 'fall') setImpact('噗！');
+    return;
+  }
   for (const [delay, picture, phase, sound, speech] of effects[next]) {
     if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
     if (token !== sequence) return;
@@ -343,7 +459,8 @@ document.addEventListener('click', (event) => {
   if (!button) return;
   const next = button.dataset.to;
   const options = {keyboard: event.detail === 0, keepControl: actions.contains(button)};
-  if (options.keepControl && Object.hasOwn(effects, next)) play(next, options);
+  if (next === 'gift') openGift(options.keyboard);
+  else if (options.keepControl && Object.hasOwn(effects, next)) play(next, options);
   else show(next, options);
 });
 

@@ -36,9 +36,10 @@
           <p class="status" id="status" role="status"></p>
         </div>
         <figure class="picture">
-          <div id="stage" class="stage" data-scene="cover">
+          <div id="stage" class="stage" data-scene="cover" data-clip="">
             <img id="art" src="assets/cover.webp" alt="雪夜路灯下，两个裹着围巾的小土豆站在单车旁。" width="1536" height="1024" draggable="false">
             <img id="tree-unlit" class="tree-unlit" alt="" width="1536" height="1024" draggable="false" hidden>
+            <video id="panel-video" class="panel-video" playsinline muted preload="none" aria-hidden="true" disablepictureinpicture hidden></video>
             <div class="scarf-motion" aria-hidden="true"></div>
             <div class="snow" aria-hidden="true"></div>
             <div class="gust-lines" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -47,13 +48,15 @@
             <div id="dialogue" class="dialogue" hidden></div>
             <button type="button" id="cover-art" class="cover-art" data-to="wind" aria-label="点击封面插画开始阅读"><span aria-hidden="true">点图开始</span></button>
             <div id="fare" class="fare" hidden aria-label="漫画罚单，50元"><span>雪夜违章罚单</span><strong>¥50</strong><small>圣诞番外专用</small></div>
-            <button type="button" id="tree-lights" class="tree-target" aria-label="圣诞树灯串" aria-pressed="true" title="点树身开关灯串" hidden></button>
+            <button type="button" id="tree-lights" class="tree-target" aria-label="圣诞树灯串" aria-pressed="false" title="点树身开关灯串" hidden><span>点亮圣诞树</span></button>
             <button type="button" id="tree-star" class="tree-star" aria-label="树顶星星的祝福" aria-expanded="false" aria-controls="tree-wish" title="点星星看祝福" hidden></button>
-            <p id="tree-wish" class="tree-wish" role="status" hidden>圣诞快乐。愿你惦记的人都平安，盼的小事都有回音。</p>
+            <span class="star-tip" aria-hidden="true">点星星看祝福</span>
+            <button type="button" id="tree-gift" class="tree-gift" aria-label="打开树下的礼物" aria-controls="gift-fields" aria-expanded="false" title="打开树下的礼物" hidden></button>
             <button type="button" id="window-button" class="window-button" data-to="postcard" aria-label="点亮画里的窗灯" hidden>点亮窗灯</button>
           </div>
           <figcaption><span id="caption">12 月 24 日 · 雪夜</span><span id="count" aria-hidden="true">封面</span></figcaption>
-          <p id="tree-hint" class="tree-hint" hidden>点树身开关灯串，点金色星星看祝福。</p>
+          <p id="tree-hint" class="tree-hint" hidden>点树身开关灯串，点星星看祝福，点红色礼盒拆明信片。</p>
+          <p id="tree-wish" class="tree-wish" role="status" hidden>圣诞快乐。愿你惦记的人都平安，盼的小事都有回音。</p>
         </figure>
       </section>
       <nav class="chapters" aria-label="漫画章节">
