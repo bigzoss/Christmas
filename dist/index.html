@@ -23,18 +23,10 @@
     </header>
     <main id="main">
       <section class="spread" aria-labelledby="title">
-        <div class="copy">
-          <p class="kicker"><span aria-hidden="true"></span><span id="kicker">圣诞互动漫画</span></p>
+        <header class="scene-heading">
+          <p class="kicker"><span id="kicker">圣诞互动漫画</span><span id="caption">平安夜</span></p>
           <h1 id="title" tabindex="-1">两个小土豆，<br><em>蹬回家了</em></h1>
-          <div id="story-copy" class="story-copy"><p>月黑风高。<br>两个小土豆冻得直哆嗦。</p></div>
-          <fieldset class="gift-fields" id="gift-fields" hidden>
-            <legend>给这张明信片署名</legend>
-            <label>收件人昵称 <span>选填</span><input type="text" id="recipient" maxlength="20" placeholder="给一起回家的人"></label>
-            <label>落款 <span>选填</span><input type="text" id="sender" maxlength="20" placeholder="来自另一只小土豆"></label>
-          </fieldset>
-          <div id="actions" class="actions"><button type="button" class="button primary" data-to="wind">翻开漫画</button></div>
-          <p class="status" id="status" role="status"></p>
-        </div>
+        </header>
         <figure class="picture">
           <div id="stage" class="stage" data-scene="cover" data-clip="">
             <img id="art" src="assets/cover.webp" alt="雪夜路灯下，两个裹着围巾的小土豆站在单车旁。" width="1536" height="1024" draggable="false">
@@ -46,18 +38,27 @@
             <div class="window-glow" aria-hidden="true"></div>
             <div id="impact" class="impact" aria-hidden="true" hidden></div>
             <div id="dialogue" class="dialogue" hidden></div>
-            <button type="button" id="cover-art" class="cover-art" data-to="wind" aria-label="点击封面插画开始阅读"><span aria-hidden="true">点图开始</span></button>
-            <div id="fare" class="fare" hidden aria-label="漫画罚单，50元"><span>雪夜违章罚单</span><strong>¥50</strong><small>圣诞番外专用</small></div>
+            <button type="button" id="cover-art" class="cover-art" data-to="wind" aria-label="点击封面插画开始阅读"></button>
+            <div id="fare" class="fare" hidden aria-label="漫画罚单，50元"><span>平安夜罚单</span><strong>¥50</strong></div>
             <button type="button" id="tree-lights" class="tree-target" aria-label="圣诞树灯串" aria-pressed="false" title="点树身开关灯串" hidden><span>点亮圣诞树</span></button>
             <button type="button" id="tree-star" class="tree-star" aria-label="树顶星星的祝福" aria-expanded="false" aria-controls="tree-wish" title="点星星看祝福" hidden></button>
             <span class="star-tip" aria-hidden="true">点星星看祝福</span>
             <button type="button" id="tree-gift" class="tree-gift" aria-label="打开树下的礼物" aria-controls="gift-fields" aria-expanded="false" title="打开树下的礼物" hidden></button>
             <button type="button" id="window-button" class="window-button" data-to="postcard" aria-label="点亮画里的窗灯" hidden>点亮窗灯</button>
           </div>
-          <figcaption><span id="caption">12 月 24 日 · 雪夜</span><span id="count" aria-hidden="true">封面</span></figcaption>
           <p id="tree-hint" class="tree-hint" hidden></p>
           <p id="tree-wish" class="tree-wish" role="status" hidden>圣诞快乐。愿你惦记的人都平安，盼的小事都有回音。</p>
         </figure>
+        <div class="reading">
+          <div id="story-copy" class="story-copy"><p>路灯底下，两个人冻得直跺脚。<br>她往他身边挪了半步，他也挪了半步。</p></div>
+          <fieldset class="gift-fields" id="gift-fields" hidden>
+            <legend>给明信片署名</legend>
+            <label>送给谁 <span>选填</span><input type="text" id="recipient" maxlength="20" placeholder="对方的昵称"></label>
+            <label>谁送的 <span>选填</span><input type="text" id="sender" maxlength="20" placeholder="你的名字"></label>
+          </fieldset>
+          <div id="actions" class="actions"><button type="button" class="button primary" data-to="wind">翻开漫画</button></div>
+          <p class="status" id="status" role="status"></p>
+        </div>
       </section>
       <nav class="chapters" aria-label="漫画章节">
         <button type="button" data-to="cover" aria-current="step">封面</button>
@@ -67,7 +68,7 @@
         <button type="button" data-to="home">回家</button>
       </nav>
     </main>
-    <footer><span>平安夜 · 送给一起回家的人</span><span lang="en">MERRY CHRISTMAS</span></footer>
+    <footer><span>送给一起回家的人</span><span lang="en">Merry Christmas</span></footer>
   </div>
   <dialog class="card-preview" id="card-preview" aria-labelledby="preview-title">
     <div class="preview-header">

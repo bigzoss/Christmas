@@ -19,71 +19,75 @@ const pictures = {
 };
 
 const greeting = '我记得那晚风有多大，也记得你把我载回了家。';
-const blessingLines = ['愿今后的每一个冬夜，', '都有一盏灯等你回家，也有人把手借你暖。'];
+const blessingLines = ['以后风再大，', '也有人骑慢一点，载你回家。'];
+
 const scenes = {
   cover: {
-    title: '两个小土豆，<br><em>蹬回家了</em>', copy: '<p>月黑风高。<br>两个小土豆冻得直哆嗦。</p>',
-    pic: 'cover', caption: '12 月 24 日 · 雪夜', chapter: 'cover', label: '封面', actions: [['翻开漫画', 'wind']]
+    title: '两个小土豆，<br><em>蹬回家了</em>', copy: '<p>路灯底下，两个人冻得直跺脚。<br>她往他身边挪了半步，他也挪了半步。</p>',
+    pic: 'cover', caption: '平安夜', chapter: 'cover', label: '圣诞互动漫画', actions: [['翻开漫画', 'wind']]
   },
   wind: {
-    title: '风还能<em>再大点？</em>', copy: '<p>她缩进围巾里。他刚想伸手替她拨一拨刘海，风先到了。</p>',
-    pic: 'windReady', caption: '路灯下 · 风来了', chapter: 'wind', label: '第一幕', actions: [['风再大点', 'gust']]
+    title: '风<em>来了。</em>', copy: '<p>她的刘海垂到了眼睛上。他把手从兜里抽出来，刚要替她拨一拨……</p>',
+    pic: 'windReady', caption: '路灯下', chapter: 'wind', label: '第一幕', actions: [['风再大点', 'gust']]
   },
   gust: {
-    title: '刘海，<br><em>起飞。</em>', copy: '<p>呼——刘海全掀起来了。</p><p class="line">男生：「这下不用扒拉了。」</p>',
-    pic: 'wind', caption: '路灯下 · 一阵横风', chapter: 'wind', label: '第一幕', actions: [['看他干嘛', 'kiss']]
+    title: '刘海<em>起飞。</em>', copy: '<p>她的脸一下子全露出来了。他那两根手指，还悬在半空。</p>',
+    pic: 'wind', caption: '路灯下', chapter: 'wind', label: '第一幕', actions: [['看他干嘛', 'kiss']]
   },
   kiss: {
-    title: '吧唧<em>一口。</em>', copy: '<p>男生凑过去，在她额头上亲了一口。亲完又缩回围巾里。</p><p class="line">女生：「咋那么墨迹。」</p>',
-    pic: 'kiss', caption: '路灯下 · 风停半拍', chapter: 'kiss', label: '第二幕', actions: [['亲回去', 'reply']]
+    title: '吧唧<em>一口。</em>', copy: '<p>他低头亲了亲她的额头，亲完就把鼻尖缩回围巾里。</p>' + speech('她', '咋那么墨迹。'),
+    pic: 'kiss', caption: '路灯下', chapter: 'kiss', label: '第二幕', actions: [['亲回去', 'reply']]
   },
   reply: {
-    title: '她来<em>示范。</em>', copy: '<p>她垫脚亲了他一下。等他反应过来，她已经跨上了单车。</p>',
-    pic: 'reply', caption: '路灯下 · 吧唧第二声', chapter: 'kiss', label: '第二幕', actions: [['追上去看看', 'pedal']]
+    title: '这回，<em>换她。</em>', copy: '<p>她踮起脚，也亲了他一下。等他想起该说点什么，她已经跨上了单车。</p>',
+    pic: 'reply', caption: '路灯下', chapter: 'kiss', label: '第二幕', actions: [['追上去看看', 'pedal']]
   },
   pedal: {
-    title: '她蹬得<em>可快了。</em>', copy: '<p>围巾往后一甩，车轮压过薄薄的一层雪。</p><p>等等，上次骑车是什么时候？</p>',
-    pic: 'pedal', caption: '雪路上 · 刚上车', chapter: 'pedal', label: '第三幕', actions: [['再蹬一下', 'fall']]
+    title: '我先<em>走啦！</em>', copy: '<p>围巾往后一甩，雪地里多了一道歪歪扭扭的车辙。</p>',
+    pic: 'pedal', caption: '雪路上', chapter: 'pedal', label: '第三幕', actions: [['再蹬一下', 'fall']]
   },
   fall: {
-    title: '哎哟。', copy: '<p>车往前滑了半格，她就坐进了雪里。</p><p class="line">女生：「坏了，我两三年没骑了。」</p>',
-    pic: 'fall', caption: '雪路上 · 临时换骑手', chapter: 'pedal', label: '第三幕',
-    actions: [['你载我。', 'home'], ['我还能骑！', 'wheelie']]
+    title: '<em>哎哟。</em>', copy: '<p>他追上来的时候，车轮还在转。她坐在雪里，想起一件事。</p>' + speech('她', '坏了，我两三年没骑了。'),
+    pic: 'fall', caption: '雪路上', chapter: 'pedal', label: '第三幕', actions: [['你载我。', 'home'], ['我还能骑！', 'wheelie']]
   },
   home: {
-    title: '走，<br><em>回家。</em>', copy: '<p class="line">男生：「上来，这回我骑。」</p><p>车一下就骑稳了。她坐在后座，把冻僵的手揣进他的外套口袋。</p>',
-    pic: 'home', caption: '回家的路 · 雪还在下', chapter: 'home', label: '第四幕', actions: [['骑到门口', 'doorstep']]
+    title: '走，<em>回家。</em>', copy: speech('他', '上来，这回我骑。') + '<p>她坐上后座，把手揣进他的外套口袋。他等她坐稳，才轻轻蹬了第一下。</p>',
+    pic: 'home', caption: '回家的路上', chapter: 'home', label: '第四幕', actions: [['骑到门口', 'doorstep']]
   },
   doorstep: {
-    title: '到家<em>啦。</em>', copy: '<p>车停在门口。两个人跺跺脚上的雪，一起往窗里看。</p>',
-    pic: 'doorstep', caption: '12 月 24 日 · 家门口', chapter: 'home', label: '第四幕', actions: [['点亮窗灯', 'postcard']]
+    title: '到<em>门口啦。</em>', copy: '<p>他把车靠在栅栏边。她跺了跺脚，又替他拍掉肩上最后一点雪。</p>',
+    pic: 'doorstep', caption: '家门口', chapter: 'home', label: '第四幕', actions: [['点亮窗灯', 'postcard']]
   },
   postcard: {
-    title: '到家了，<br><em>你来开灯。</em>', copy: '<p id="greeting-to" class="signature" hidden></p><p id="tree-letter" class="blessing" role="status"></p><p id="greeting-from" class="signature" hidden></p>',
-    pic: 'postcard', caption: '12 月 24 日 · 圣诞明信片', chapter: 'home', label: '完',
+    title: '到家了，<em>你来开灯。</em>', copy: '<p id="greeting-to" class="signature" hidden></p><p id="tree-letter" class="blessing" role="status"></p><p id="greeting-from" class="signature" hidden></p>',
+    pic: 'postcard', caption: '圣诞树旁', chapter: 'home', label: '尾声',
     actions: [['拆开树下的礼物', 'gift'], ['从头再看', 'cover']]
   },
   wheelie: {
-    title: '怎么还<em>翘起来了？</em>', copy: '<p>那个「骑」字还没落地，前轮先起来了。</p>',
-    pic: 'wheelie', caption: '番外 · 双脚离地', chapter: 'pedal', label: '番外 1 / 5', actions: [['试试前车篮', 'basket']]
+    title: '前轮<em>先走了。</em>', copy: '<p>那个「骑」字还没落地，前轮已经翘上了天。两个人赶紧伸脚撑住。</p>',
+    pic: 'wheelie', caption: '雪路上', chapter: 'pedal', label: '番外 1 / 5', actions: [['试试前车篮', 'basket']]
   },
   basket: {
-    title: '篮子里<em>坐得下。</em>', copy: '<p>她坐进前车篮，拿围巾垫了垫。</p><p class="line">男生：「你别动，我看看这篮子牢不牢。」</p>',
-    pic: 'basket', caption: '番外 · 找个位置', chapter: 'pedal', label: '番外 2 / 5', actions: [['它晃了一下', 'spill']]
+    title: '往前<em>坐坐。</em>', copy: '<p>她把围巾往前车篮里一垫，坐了进去。</p>' + speech('他', '你先别动，我看看这篮子牢不牢。'),
+    pic: 'basket', caption: '前车篮里', chapter: 'pedal', label: '番外 2 / 5', actions: [['扶一下车篮', 'spill']]
   },
   spill: {
-    title: '篮子<em>不太牢。</em>', copy: '<p>篮子落地。她也落地。一前一后，挨得挺近。</p><p class="line">女生：「要不咱们扫个小电驴挤一挤？」</p>',
-    pic: 'spill', caption: '番外 · 人篮分离', chapter: 'pedal', label: '番外 3 / 5', actions: [['扫一辆', 'scooter']]
+    title: '<em>咣当。</em>', copy: '<p>篮子先落地。她慢了半拍，正好坐在它旁边。</p>' + speech('她', '要不咱们扫个小电驴挤一挤？'),
+    pic: 'spill', caption: '车篮旁边', chapter: 'pedal', label: '番外 3 / 5', actions: [['扫一辆', 'scooter']]
   },
   scooter: {
-    title: '挤一挤，<br><em>能坐。</em>', copy: '<p>一个车座，两个小土豆。他们刚拐过街角，有人招手叫他们停下。</p>',
-    pic: 'scooter', caption: '番外 · 下一个街角', chapter: 'pedal', label: '番外 4 / 5', actions: [['看看是谁', 'ticket']]
+    title: '挤一挤，<em>能坐。</em>', copy: '<p>一个车座，两个小土豆。刚拐过街角，就有人朝他们招了招手。</p>',
+    pic: 'scooter', caption: '街角', chapter: 'pedal', label: '番外 4 / 5', actions: [['看看是谁', 'ticket']]
   },
   ticket: {
-    title: '<em>五十块。</em>', copy: '<p>双人骑小电驴，被交警逮了个正着。</p><p class="line">女生：「我就说你墨迹。」<br>男生：「第一次你这么说的时候，咱也没花钱啊。」</p>',
-    pic: 'ticket', caption: '番外 · 平安夜特别收据', chapter: 'pedal', label: '番外 5 / 5', actions: [['还是骑单车回家', 'home'], ['重看番外', 'wheelie']]
+    title: '<em>五十块。</em>', copy: '<p>交警递过罚单。他把纸折了两折，揣进兜里。</p>' + speech('她', '咱俩的圣诞礼物？') + speech('他', '嗯。一人二十五。'),
+    pic: 'ticket', caption: '街角', chapter: 'pedal', label: '番外 5 / 5', actions: [['还是骑单车回家', 'home'], ['重看番外', 'wheelie']]
   }
 };
+
+function speech(speaker, words) {
+  return '<p class="line"><span class="speaker">' + speaker + '</span><q>' + words + '</q></p>';
+}
 
 const title = document.querySelector('#title');
 const copy = document.querySelector('#story-copy');
@@ -211,7 +215,11 @@ function revealTreeLetter() {
   const letter = document.querySelector('#tree-letter');
   if (!letter || letter.textContent) return;
   title.innerHTML = '<em>圣诞快乐。</em>';
-  letter.textContent = '以后风再大，也有人骑慢一点，载你回家。';
+  for (const words of blessingLines) {
+    const line = document.createElement('span');
+    line.textContent = words;
+    letter.append(line);
+  }
   syncNames();
 }
 
@@ -330,20 +338,23 @@ function previewPostcard(image) {
   ctx.lineWidth = 2;
   ctx.strokeRect(29, 29, 1142, 1276);
   ctx.drawImage(image, 61, 61, 1078, 718);
-  ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  function write(text, y, font, color) {
+  function write(text, x, y, align, font, color) {
+    ctx.textAlign = align;
     ctx.font = font;
     ctx.fillStyle = color;
-    ctx.fillText(text, 600, y, 1030);
+    ctx.fillText(text, x, y, 1000);
   }
   const sans = '"Microsoft YaHei", "PingFang SC", sans-serif';
-  write('MERRY CHRISTMAS', 827, 'bold 29px Georgia, serif', '#9f392c');
-  write('圣诞快乐', 893, 'bold 54px ' + sans, '#9f392c');
-  if (to) write('给 ' + to, 955, '27px ' + sans, '#6f6252');
-  write(greeting, 1017, '34px ' + sans, '#25302c');
-  blessingLines.forEach((line, index) => write(line, 1084 + index * 48, '33px ' + sans, '#84291f'));
-  write(from ? '—— ' + from : '12 月 24 日 · 两个小土豆', 1228, '26px ' + sans, '#6f6252');
+  write('圣诞快乐', 90, 863, 'left', 'bold 65px ' + sans, '#84291f');
+  write('Merry Christmas', 1110, 874, 'right', 'italic 38px Georgia, serif', '#6f6252');
+  ctx.fillStyle = '#c9b99d';
+  ctx.fillRect(90, 918, 1020, 2);
+  if (to) write('给 ' + to, 90, 965, 'left', '36px ' + sans, '#6f6252');
+  write(greeting, 90, to ? 1028 : 999, 'left', '43px ' + sans, '#25302c');
+  blessingLines.forEach((line, index) => write(line, 90, 1097 + index * 59, 'left', 'bold 48px ' + sans, '#84291f'));
+  write(from ? '—— ' + from : '两个小土豆', 1110, 1224, 'right', '38px ' + sans, '#25302c');
+  write('12 月 24 日 · 平安夜', 1110, 1270, 'right', '30px ' + sans, '#6f6252');
   const data = canvas.toDataURL('image/png').split(',')[1];
   const bytes = Uint8Array.from(atob(data), (character) => character.charCodeAt(0));
   if (cardUrl) URL.revokeObjectURL(cardUrl);
@@ -382,15 +393,14 @@ function show(next, {keyboard = false, keepControl = false, finish = false} = {}
   title.innerHTML = scene.title;
   copy.innerHTML = scene.copy;
   status.textContent = '';
-  document.querySelector('#kicker').textContent = next === 'cover' ? '圣诞互动漫画' : scene.label.startsWith('番外') ? '搞笑番外' : scene.label;
+  document.querySelector('#kicker').textContent = scene.label;
   document.querySelector('#caption').textContent = scene.caption;
-  document.querySelector('#count').textContent = scene.label;
   stage.classList.remove('turn');
   stage.dataset.scene = next;
   stage.dataset.motion = next === 'ticket' ? 'ticket' : '';
   setPicture(scene.pic);
   setImpact(finish && next === 'reply' ? '吧唧！' : '');
-  setDialogue(finish && next === 'gust' ? '这下不用扒拉了。' : '');
+  setDialogue(next === 'gust' ? '这下不用扒拉了。' : '');
   fare.hidden = next !== 'ticket';
   windowButton.hidden = next !== 'doorstep';
   coverArt.hidden = next !== 'cover';
