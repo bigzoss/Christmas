@@ -138,7 +138,7 @@ footer span[lang] { font: 700 .78rem Georgia, serif; letter-spacing: .18em; }
 }
 .scarf-motion { display: none; position: absolute; pointer-events: none; inset: 0; }
 .stage[data-motion="scarf"] .scarf-motion {
-  display: block; background: url("assets/motion.webp") 0 0/200% 200%;
+  display: block; background: url("assets/wind-ready.webp") center/cover;
   clip-path: polygon(0 87%, 11% 82%, 19% 80%, 25% 73%, 23% 83%, 13% 91%, 3% 100%, 0 100%);
   transform-origin: 24% 77%;
   animation: flutter .17s ease-in-out alternate 2;
@@ -203,6 +203,7 @@ footer span[lang] { font: 700 .78rem Georgia, serif; letter-spacing: .18em; }
 
 .tree-unlit { opacity: 0; pointer-events: none; }
 .stage[data-tree-lit="false"] .tree-unlit { opacity: 1; transition: opacity .24s ease; }
+.stage[data-scene="postcard"][data-tree-lit="false"]:not(:has(.tree-target[aria-busy="true"])) #art { opacity: 0; }
 .stage[data-scene="postcard"][data-tree-lit="false"] .window-glow { animation: none; opacity: 0; }
 .tree-target, .tree-star, .tree-gift {
   position: absolute;
@@ -244,6 +245,11 @@ footer span[lang] { font: 700 .78rem Georgia, serif; letter-spacing: .18em; }
   animation: reveal .24s ease-out;
 }
 .tree-hint { margin: 5px 0 0; font-size: .875rem; color: var(--red-dark); }
+#tree-letter:not(:empty) { animation: reveal .25s ease-out; }
+.story-copy:has(#tree-letter:empty) { margin: 0; }
+@media (max-width: 780px) {
+  .spread:has(#tree-letter) h1 { min-height: 2.32em; }
+}
 
 .panel-video {
   position: absolute; inset: 0; z-index: 1;

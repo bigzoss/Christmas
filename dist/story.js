@@ -1,16 +1,16 @@
 const pictures = {
   cover: ['cover.webp', null, '雪夜的路灯下，两人裹着围巾，站在一辆薄荷绿单车旁。'],
-  windReady: ['motion.webp', 0, '女生把脸缩进围巾，风吹动垂在身侧的围巾。'],
-  wind: ['motion.webp', 1, '风掀开女生的齐刘海，她挑着眉看向身旁的男生。'],
+  windReady: ['wind-ready.webp', null, '女生把脸缩进围巾，风吹动垂在身侧的围巾。'],
+  wind: ['wind-gust.webp', null, '风掀开女生的齐刘海，她挑着眉看向身旁的男生。'],
   kiss: ['story.webp', 1, '男生低下头，轻轻亲了一下女生的额头。'],
   fall: ['story.webp', 2, '单车倒在雪地上，女生坐在一小团雪里。'],
   home: ['story.webp', 3, '男生骑车载着女生，向雪夜里亮着灯的房子驶去。'],
   lean: ['lean.webp', null, '女生踮起脚，朝男生凑近。'],
-  empty: ['motion.webp', 3, '路灯照着空荡荡的雪地。'],
-  reply: ['extra.webp', 0, '女生踮起脚亲了男生一下，他惊讶地睁大了眼。'],
-  pedal: ['extra.webp', 1, '女生踩着单车往前冲，奶油色围巾在身后飞扬。'],
-  scooter: ['extra.webp', 2, '两个人挤到一辆薄荷绿小电驴上。'],
-  doorstep: ['extra.webp', 3, '两人并肩走向暖黄色的家门，单车停在雪地里的木栅栏旁。'],
+  empty: ['empty-road.webp', null, '路灯照着空荡荡的雪地。'],
+  reply: ['kiss-reply.webp', null, '女生踮起脚亲了男生一下，他惊讶地睁大了眼。'],
+  pedal: ['pedal.webp', null, '女生踩着单车往前冲，奶油色围巾在身后飞扬。'],
+  scooter: ['scooter.webp', null, '两个人挤到一辆薄荷绿小电驴上。'],
+  doorstep: ['doorstep.webp', null, '两人并肩走向暖黄色的家门，单车停在雪地里的木栅栏旁。'],
   postcard: ['christmas-tree.webp', null, '两人回到屋里，站在挂着金色星星和红色挂饰的圣诞树旁。'],
   wheelie: ['bonus.webp', 0, '单车前轮猛地翘起来，两个人吓了一跳。'],
   basket: ['bonus.webp', 1, '女生坐进单车前面的藤编车篮。'],
@@ -48,7 +48,7 @@ const scenes = {
   fall: {
     title: '哎哟。', copy: '<p>车往前滑了半格，她就坐进了雪里。</p><p class="line">女生：「坏了，我两三年没骑了。」</p>',
     pic: 'fall', caption: '雪路上 · 临时换骑手', chapter: 'pedal', label: '第三幕',
-    actions: [['你载我', 'home'], ['要不扫个小电驴', 'wheelie']]
+    actions: [['你载我。', 'home'], ['我还能骑！', 'wheelie']]
   },
   home: {
     title: '走，<br><em>回家。</em>', copy: '<p class="line">男生：「上来，这回我骑。」</p><p>车一下就骑稳了。她坐在后座，把冻僵的手揣进他的外套口袋。</p>',
@@ -59,12 +59,12 @@ const scenes = {
     pic: 'doorstep', caption: '12 月 24 日 · 家门口', chapter: 'home', label: '第四幕', actions: [['点亮窗灯', 'postcard']]
   },
   postcard: {
-    title: '<em>圣诞快乐。</em>', copy: '<p id="greeting-to" class="signature" hidden></p><p>' + greeting + '</p><p class="blessing">' + blessingLines.join('') + '</p><p id="greeting-from" class="signature" hidden></p>',
+    title: '到家了，<br><em>你来开灯。</em>', copy: '<p id="greeting-to" class="signature" hidden></p><p id="tree-letter" class="blessing" role="status"></p><p id="greeting-from" class="signature" hidden></p>',
     pic: 'postcard', caption: '12 月 24 日 · 圣诞明信片', chapter: 'home', label: '完',
     actions: [['拆开树下的礼物', 'gift'], ['从头再看', 'cover']]
   },
   wheelie: {
-    title: '怎么还<em>翘起来了？</em>', copy: '<p>话还没说完，她先扶着单车试了一下。后轮没动，前轮倒是起来了。</p>',
+    title: '怎么还<em>翘起来了？</em>', copy: '<p>那个「骑」字还没落地，前轮先起来了。</p>',
     pic: 'wheelie', caption: '番外 · 双脚离地', chapter: 'pedal', label: '番外 1 / 5', actions: [['试试前车篮', 'basket']]
   },
   basket: {
@@ -120,6 +120,19 @@ let cancelVideo;
 let treeReveal;
 const panelClips = {wind: 'wind', kiss: 'kiss', pedal: 'fall', doorstep: 'tree'};
 const motionClips = {gust: 'wind', reply: 'kiss', fall: 'fall'};
+const upcomingPictures = {
+  cover: ['windReady'], wind: ['wind'], gust: ['kiss'], kiss: ['reply', 'lean'],
+  reply: ['pedal'], pedal: ['fall', 'empty'], home: ['doorstep'],
+  doorstep: ['postcard'], spill: ['scooter'], scooter: ['ticket']
+};
+
+function warmPictures(scene) {
+  for (const name of upcomingPictures[scene] || []) {
+    const image = new Image();
+    image.fetchPriority = 'low';
+    image.src = 'assets/' + pictures[name][0];
+  }
+}
 
 function setPicture(name) {
   const [file, tile, alt] = pictures[name];
@@ -146,16 +159,19 @@ function stopClip() {
   stage.dataset.clip = '';
 }
 
-function playClip(name) {
+function playClip(name, onProgress) {
   stopClip();
   cueClip(name);
+  if (name === 'wind' && panelVideo.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) {
+    return Promise.resolve(false);
+  }
   if (panelVideo.readyState) panelVideo.currentTime = 0;
   panelVideo.hidden = false;
 
   return new Promise((resolve) => {
     const listeners = new AbortController();
     const options = {once: true, signal: listeners.signal};
-    let timer = setTimeout(() => finish(false), 1300);
+    let timer = setTimeout(() => finish(false), name === 'wind' ? 120 : 350);
 
     function finish(completed) {
       if (listeners.signal.aborted) return;
@@ -174,6 +190,9 @@ function playClip(name) {
     }, options);
     panelVideo.addEventListener('ended', () => finish(true), options);
     panelVideo.addEventListener('error', () => finish(false), options);
+    if (onProgress) {
+      panelVideo.addEventListener('timeupdate', () => onProgress(panelVideo.currentTime), {signal: listeners.signal});
+    }
     panelVideo.play().catch(cancelVideo);
   });
 }
@@ -181,6 +200,19 @@ function playClip(name) {
 function setTreeLights(lit) {
   stage.dataset.treeLit = String(lit);
   treeLights.setAttribute('aria-pressed', String(lit));
+  treeStar.hidden = !lit;
+  if (!lit) setTreeWish(false);
+  if (current === 'postcard') {
+    treeHint.textContent = lit ? '点星星再收一句祝福，点红礼盒拆明信片。' : '点树身开灯，也可以先拆红礼盒。';
+  }
+}
+
+function revealTreeLetter() {
+  const letter = document.querySelector('#tree-letter');
+  if (!letter || letter.textContent) return;
+  title.innerHTML = '<em>圣诞快乐。</em>';
+  letter.textContent = '以后风再大，也有人骑慢一点，载你回家。';
+  syncNames();
 }
 
 function setTreeWish(open) {
@@ -196,11 +228,14 @@ async function toggleTree() {
   }
   if (reducedMotion.matches) {
     setTreeLights(true);
+    revealTreeLetter();
     return;
   }
   treeLights.setAttribute('aria-busy', 'true');
   const token = sequence;
-  const completed = await playClip('tree');
+  const completed = await playClip('tree', (seconds) => {
+    if (seconds >= 1 && token === sequence) revealTreeLetter();
+  });
   if (token !== sequence) return;
   if (!completed && treeUnlit.animate) {
     treeReveal = treeUnlit.animate(
@@ -211,6 +246,7 @@ async function toggleTree() {
   }
   if (token !== sequence) return;
   setTreeLights(true);
+  revealTreeLetter();
   treeReveal?.cancel();
   treeReveal = undefined;
   stopClip();
@@ -250,13 +286,14 @@ function setDialogue(text = '') {
 
 function syncNames() {
   if (current !== 'postcard') return;
+  const revealed = Boolean(document.querySelector('#tree-letter').textContent);
   for (const [id, prefix, value] of [
     ['#greeting-to', '给 ', recipient.value.trim()],
     ['#greeting-from', '—— ', sender.value.trim()]
   ]) {
     const line = document.querySelector(id);
     line.textContent = value ? prefix + value : '';
-    line.hidden = !value;
+    line.hidden = !revealed || !value;
   }
 }
 
@@ -304,7 +341,7 @@ function previewPostcard(image) {
   write('MERRY CHRISTMAS', 827, 'bold 29px Georgia, serif', '#9f392c');
   write('圣诞快乐', 893, 'bold 54px ' + sans, '#9f392c');
   if (to) write('给 ' + to, 955, '27px ' + sans, '#6f6252');
-  write('我记得那晚风有多大，也记得你把我载回了家。', 1017, '34px ' + sans, '#25302c');
+  write(greeting, 1017, '34px ' + sans, '#25302c');
   blessingLines.forEach((line, index) => write(line, 1084 + index * 48, '33px ' + sans, '#84291f'));
   write(from ? '—— ' + from : '12 月 24 日 · 两个小土豆', 1228, '26px ' + sans, '#6f6252');
   const data = canvas.toDataURL('image/png').split(',')[1];
@@ -358,19 +395,17 @@ function show(next, {keyboard = false, keepControl = false, finish = false} = {}
   windowButton.hidden = next !== 'doorstep';
   coverArt.hidden = next !== 'cover';
   const atTree = next === 'postcard';
-  for (const element of [treeUnlit, treeLights, treeStar, treeHint, treeGift]) {
+  for (const element of [treeUnlit, treeLights, treeHint, treeGift]) {
     element.hidden = !atTree;
   }
   giftFields.hidden = true;
   treeGift.setAttribute('aria-expanded', 'false');
   treeLights.removeAttribute('aria-busy');
   setTreeLights(false);
-  setTreeWish(false);
   syncNames();
+  warmPictures(next);
   if (Object.hasOwn(panelClips, next) && !reducedMotion.matches) cueClip(panelClips[next]);
   if (next === 'doorstep') {
-    const inside = new Image();
-    inside.src = 'assets/christmas-tree.webp';
     if (!treeUnlit.hasAttribute('src')) treeUnlit.src = 'assets/christmas-tree-unlit.webp';
   }
 
@@ -429,6 +464,7 @@ async function play(next, options) {
   }
   playing = true;
   const token = ++sequence;
+  if (next === 'gust') stage.dataset.motion = 'scarf';
   actions.querySelectorAll('button').forEach((button) => { button.disabled = true; });
   const completed = await playClip(motionClips[next]);
   if (token !== sequence) return;
@@ -475,10 +511,7 @@ for (let n = 0; n < 20; n++) {
   snow.append(flake);
 }
 
-for (const file of ['story.webp', 'extra.webp', 'bonus.webp', 'motion.webp', 'ticket.webp', 'lean.webp']) {
-  const image = new Image();
-  image.src = 'assets/' + file;
-}
+warmPictures('cover');
 
 const sound = document.querySelector('#sound-button');
 const motif = [72, 76, 79, null, 81, 79, 76, null, 74, 77, 81, null, 79, 76, 72, null];
