@@ -8,6 +8,7 @@
   <title>两个小土豆，蹬回家了</title>
   <link rel="preload" href="assets/cover.webp" as="image">
   <link rel="stylesheet" href="style.css">
+  <script src="tree.js" defer></script>
   <script src="story.js" defer></script>
 </head>
 <body>
@@ -30,7 +31,6 @@
         <figure class="picture">
           <div id="stage" class="stage" data-scene="cover" data-clip="">
             <img id="art" src="assets/cover.webp" alt="雪夜路灯下，两个裹着围巾的小土豆站在单车旁。" width="1536" height="1024" draggable="false">
-            <img id="tree-unlit" class="tree-unlit" alt="" width="1536" height="1024" draggable="false" hidden>
             <video id="panel-video" class="panel-video" playsinline muted preload="none" aria-hidden="true" disablepictureinpicture hidden></video>
             <div class="scarf-motion" aria-hidden="true"></div>
             <div class="snow" aria-hidden="true"></div>
@@ -40,24 +40,35 @@
             <div id="dialogue" class="dialogue" hidden></div>
             <button type="button" id="cover-art" class="cover-art" data-to="wind" aria-label="点击封面插画开始阅读"></button>
             <div id="fare" class="fare" hidden aria-label="漫画罚单，50元"><span>平安夜罚单</span><strong>¥50</strong></div>
-            <button type="button" id="tree-lights" class="tree-target" aria-label="圣诞树灯串" aria-pressed="false" title="点树身开关灯串" hidden><span>点亮圣诞树</span></button>
-            <button type="button" id="tree-star" class="tree-star" aria-label="树顶星星的祝福" aria-expanded="false" aria-controls="tree-wish" title="点星星看祝福" hidden></button>
-            <span class="star-tip" aria-hidden="true">点星星看祝福</span>
-            <button type="button" id="tree-gift" class="tree-gift" aria-label="打开树下的礼物" aria-controls="gift-fields" aria-expanded="false" title="打开树下的礼物" hidden></button>
-            <button type="button" id="window-button" class="window-button" data-to="postcard" aria-label="点亮画里的窗灯" hidden>点亮窗灯</button>
+            <button type="button" id="window-button" class="window-button" data-to="tree" aria-label="点亮画里的窗灯" hidden>点亮窗灯</button>
           </div>
-          <p id="tree-hint" class="tree-hint" hidden></p>
-          <p id="tree-wish" class="tree-wish" role="status" hidden>圣诞快乐。愿你惦记的人都平安，盼的小事都有回音。</p>
         </figure>
         <div class="reading">
           <div id="story-copy" class="story-copy"><p>路灯底下，两个人冻得直跺脚。<br>她往他身边挪了半步，他也挪了半步。</p></div>
-          <fieldset class="gift-fields" id="gift-fields" hidden>
-            <legend>给明信片署名</legend>
-            <label>送给谁 <span>选填</span><input type="text" id="recipient" maxlength="20" placeholder="对方的昵称"></label>
-            <label>谁送的 <span>选填</span><input type="text" id="sender" maxlength="20" placeholder="你的名字"></label>
-          </fieldset>
+          <details id="dedication" class="dedication" hidden>
+            <summary>为祝福署名 <small>选填</small></summary>
+            <div><label>送给谁<input id="recipient" maxlength="20" placeholder="小土豆" type="text"></label>
+              <label>谁送的<input id="sender" maxlength="20" placeholder="另一只小土豆" type="text"></label></div>
+          </details>
           <div id="actions" class="actions"><button type="button" class="button primary" data-to="wind">翻开漫画</button></div>
           <p class="status" id="status" role="status"></p>
+        </div>
+      </section>
+      <section id="tree-ending" aria-label="圣诞树祝福" hidden>
+        <button type="button" id="light-tree" aria-label="点亮圣诞树" aria-describedby="tree-invitation">
+          <span class="tree-art">
+            <img id="winter-fir" alt="整棵深绿色圣诞树，枝头落着薄雪，挂着红球和一颗树顶星。" width="1024" height="1024" draggable="false">
+            <canvas id="tree-strand" width="1000" height="1000" aria-hidden="true"></canvas>
+          </span>
+          <span id="tree-invitation">最后这盏灯，留给你来开。</span>
+        </button>
+        <div id="winter-letter" aria-live="polite" aria-atomic="false">
+          <h1 id="winter-salute"></h1>
+          <div id="winter-lines" hidden>
+            <p>愿你这个冬天，手是暖的，心里也是。</p>
+            <p>下次风再大，后座也给你留着。</p>
+            <p id="winter-signature"></p>
+          </div>
         </div>
       </section>
       <nav class="chapters" aria-label="漫画章节">
@@ -70,16 +81,5 @@
     </main>
     <footer><span>送给一起回家的人</span><span lang="en">Merry Christmas</span></footer>
   </div>
-  <dialog class="card-preview" id="card-preview" aria-labelledby="preview-title">
-    <div class="preview-header">
-      <h2 id="preview-title">圣诞明信片</h2>
-      <form method="dialog"><button type="submit" class="button secondary">关闭</button></form>
-    </div>
-    <img id="card-image" alt="含圣诞祝福、收件人昵称和落款的明信片">
-    <div class="preview-actions">
-      <a id="card-download" class="button primary" download="两个小土豆-圣诞明信片.png">下载 PNG</a>
-      <span>手机也可以长按图片保存</span>
-    </div>
-  </dialog>
 </body>
 </html>

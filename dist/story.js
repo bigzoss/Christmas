@@ -11,15 +11,11 @@ const pictures = {
   pedal: ['pedal.webp', null, '女生踩着单车往前冲，奶油色围巾在身后飞扬。'],
   scooter: ['scooter.webp', null, '两个人挤到一辆薄荷绿小电驴上。'],
   doorstep: ['doorstep.webp', null, '两人并肩走向暖黄色的家门，单车停在雪地里的木栅栏旁。'],
-  postcard: ['christmas-tree.webp', null, '两人回到屋里，站在挂着金色星星和红色挂饰的圣诞树旁。'],
   wheelie: ['bonus.webp', 0, '单车前轮猛地翘起来，两个人吓了一跳。'],
   basket: ['bonus.webp', 1, '女生坐进单车前面的藤编车篮。'],
   spill: ['bonus.webp', 2, '前车篮掉进雪地，女生坐在旁边。'],
   ticket: ['ticket.webp', null, '小电驴旁，一名交警递给两人一张罚单。']
 };
-
-const greeting = '我记得那晚风有多大，也记得你把我载回了家。';
-const blessingLines = ['以后风再大，', '也有人骑慢一点，载你回家。'];
 
 const scenes = {
   cover: {
@@ -56,13 +52,9 @@ const scenes = {
   },
   doorstep: {
     title: '到<em>门口啦。</em>', copy: '<p>他把车靠在栅栏边。她跺了跺脚，又替他拍掉肩上最后一点雪。</p>',
-    pic: 'doorstep', caption: '家门口', chapter: 'home', label: '第四幕', actions: [['点亮窗灯', 'postcard']]
+    pic: 'doorstep', caption: '家门口', chapter: 'home', label: '第四幕', actions: [['点亮窗灯', 'tree']]
   },
-  postcard: {
-    title: '到家了，<em>你来开灯。</em>', copy: '<p id="greeting-to" class="signature" hidden></p><p id="tree-letter" class="blessing" role="status"></p><p id="greeting-from" class="signature" hidden></p>',
-    pic: 'postcard', caption: '圣诞树旁', chapter: 'home', label: '尾声',
-    actions: [['拆开树下的礼物', 'gift'], ['从头再看', 'cover']]
-  },
+  tree: { chapter: 'home' },
   wheelie: {
     title: '前轮<em>先走了。</em>', copy: '<p>那个「骑」字还没落地，前轮已经翘上了天。两个人赶紧伸脚撑住。</p>',
     pic: 'wheelie', caption: '雪路上', chapter: 'pedal', label: '番外 1 / 5', actions: [['试试前车篮', 'basket']]
@@ -100,34 +92,21 @@ const windowButton = document.querySelector('#window-button');
 const coverArt = document.querySelector('#cover-art');
 const impact = document.querySelector('#impact');
 const dialogue = document.querySelector('#dialogue');
-const giftFields = document.querySelector('#gift-fields');
-const treeUnlit = document.querySelector('#tree-unlit');
-const treeLights = document.querySelector('#tree-lights');
-const treeStar = document.querySelector('#tree-star');
-const treeWish = document.querySelector('#tree-wish');
-const treeHint = document.querySelector('#tree-hint');
-const treeGift = document.querySelector('#tree-gift');
+const dedication = document.querySelector('#dedication');
+const treeEnding = createTreeEnding(ringTreeBell);
 const panelVideo = document.querySelector('#panel-video');
-const recipient = document.querySelector('#recipient');
-const sender = document.querySelector('#sender');
 const chapters = [...document.querySelectorAll('.chapters button')];
-const cardPreview = document.querySelector('#card-preview');
-const cardImage = document.querySelector('#card-image');
-const cardDownload = document.querySelector('#card-download');
-let cardUrl;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let current = 'cover';
 let sequence = 0;
 let playing = false;
-let postcardArt;
 let cancelVideo;
-let treeReveal;
-const panelClips = {wind: 'wind', kiss: 'kiss', pedal: 'fall', doorstep: 'tree'};
+const panelClips = {wind: 'wind', kiss: 'kiss', pedal: 'fall'};
 const motionClips = {gust: 'wind', reply: 'kiss', fall: 'fall'};
 const upcomingPictures = {
   cover: ['windReady'], wind: ['wind'], gust: ['kiss'], kiss: ['reply', 'lean'],
   reply: ['pedal'], pedal: ['fall', 'empty'], home: ['doorstep'],
-  doorstep: ['postcard'], spill: ['scooter'], scooter: ['ticket']
+  spill: ['scooter'], scooter: ['ticket']
 };
 
 function warmPictures(scene) {
@@ -163,7 +142,7 @@ function stopClip() {
   stage.dataset.clip = '';
 }
 
-function playClip(name, onProgress) {
+function playClip(name) {
   stopClip();
   cueClip(name);
   if (name === 'wind' && panelVideo.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) {
@@ -194,93 +173,9 @@ function playClip(name, onProgress) {
     }, options);
     panelVideo.addEventListener('ended', () => finish(true), options);
     panelVideo.addEventListener('error', () => finish(false), options);
-    if (onProgress) {
-      panelVideo.addEventListener('timeupdate', () => onProgress(panelVideo.currentTime), {signal: listeners.signal});
-    }
     panelVideo.play().catch(cancelVideo);
   });
 }
-
-function setTreeLights(lit) {
-  stage.dataset.treeLit = String(lit);
-  treeLights.setAttribute('aria-pressed', String(lit));
-  treeStar.hidden = !lit;
-  if (!lit) setTreeWish(false);
-  if (current === 'postcard') {
-    treeHint.textContent = lit ? '点星星再收一句祝福，点红礼盒拆明信片。' : '点树身开灯，也可以先拆红礼盒。';
-  }
-}
-
-function revealTreeLetter() {
-  const letter = document.querySelector('#tree-letter');
-  if (!letter || letter.textContent) return;
-  title.innerHTML = '<em>圣诞快乐。</em>';
-  for (const words of blessingLines) {
-    const line = document.createElement('span');
-    line.textContent = words;
-    letter.append(line);
-  }
-  syncNames();
-}
-
-function setTreeWish(open) {
-  treeStar.setAttribute('aria-expanded', String(open));
-  treeWish.hidden = !open;
-}
-
-async function toggleTree() {
-  if (treeLights.getAttribute('aria-busy') === 'true') return;
-  if (stage.dataset.treeLit === 'true') {
-    setTreeLights(false);
-    return;
-  }
-  if (reducedMotion.matches) {
-    setTreeLights(true);
-    revealTreeLetter();
-    return;
-  }
-  treeLights.setAttribute('aria-busy', 'true');
-  const token = sequence;
-  const completed = await playClip('tree', (seconds) => {
-    if (seconds >= 1 && token === sequence) revealTreeLetter();
-  });
-  if (token !== sequence) return;
-  if (!completed && treeUnlit.animate) {
-    treeReveal = treeUnlit.animate(
-      [{clipPath: 'inset(0)'}, {clipPath: 'inset(0 0 100% 0)'}],
-      {duration: 820, easing: 'ease-in-out', fill: 'forwards'}
-    );
-    await treeReveal.finished.catch(() => {});
-  }
-  if (token !== sequence) return;
-  setTreeLights(true);
-  revealTreeLetter();
-  treeReveal?.cancel();
-  treeReveal = undefined;
-  stopClip();
-  treeLights.removeAttribute('aria-busy');
-}
-
-function openGift(keyboard) {
-  if (current !== 'postcard') return;
-  giftFields.hidden = false;
-  treeGift.setAttribute('aria-expanded', 'true');
-  const giftAction = actions.querySelector('[data-to="gift"]');
-  if (giftAction) {
-    delete giftAction.dataset.to;
-    giftAction.textContent = '保存明信片';
-    giftAction.removeAttribute('aria-expanded');
-    giftAction.removeAttribute('aria-controls');
-    giftAction.addEventListener('click', () => save(giftAction));
-  }
-  loadPostcardArt().catch(() => {});
-  if (keyboard) recipient.focus();
-  else giftFields.scrollIntoView({block: 'nearest'});
-}
-
-treeLights.addEventListener('click', toggleTree);
-treeStar.addEventListener('click', () => setTreeWish(treeWish.hidden));
-treeGift.addEventListener('click', (event) => openGift(event.detail === 0));
 
 function setImpact(text = '') {
   impact.textContent = text;
@@ -292,92 +187,6 @@ function setDialogue(text = '') {
   dialogue.hidden = !text;
 }
 
-function syncNames() {
-  if (current !== 'postcard') return;
-  const revealed = Boolean(document.querySelector('#tree-letter').textContent);
-  for (const [id, prefix, value] of [
-    ['#greeting-to', '给 ', recipient.value.trim()],
-    ['#greeting-from', '—— ', sender.value.trim()]
-  ]) {
-    const line = document.querySelector(id);
-    line.textContent = value ? prefix + value : '';
-    line.hidden = !revealed || !value;
-  }
-}
-
-function loadPostcardArt() {
-  if (postcardArt) return postcardArt;
-  postcardArt = new Promise((resolve, reject) => {
-    const source = document.createElement('script');
-    source.src = 'assets/postcard-art.js';
-    source.addEventListener('error', reject, {once: true});
-    source.addEventListener('load', () => {
-      const image = new Image();
-      image.addEventListener('load', () => resolve(image), {once: true});
-      image.addEventListener('error', reject, {once: true});
-      image.src = window.postcardArtwork;
-    }, {once: true});
-    document.head.append(source);
-  }).catch((error) => {
-    postcardArt = undefined;
-    throw error;
-  });
-  return postcardArt;
-}
-
-function previewPostcard(image) {
-  const canvas = document.createElement('canvas');
-  canvas.width = 1200;
-  canvas.height = 1334;
-  const ctx = canvas.getContext('2d');
-  const to = recipient.value.trim();
-  const from = sender.value.trim();
-  ctx.fillStyle = '#f7f0e4';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.strokeStyle = '#b19d82';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(29, 29, 1142, 1276);
-  ctx.drawImage(image, 61, 61, 1078, 718);
-  ctx.textBaseline = 'middle';
-  function write(text, x, y, align, font, color) {
-    ctx.textAlign = align;
-    ctx.font = font;
-    ctx.fillStyle = color;
-    ctx.fillText(text, x, y, 1000);
-  }
-  const sans = '"Microsoft YaHei", "PingFang SC", sans-serif';
-  write('圣诞快乐', 90, 863, 'left', 'bold 65px ' + sans, '#84291f');
-  write('Merry Christmas', 1110, 874, 'right', 'italic 38px Georgia, serif', '#6f6252');
-  ctx.fillStyle = '#c9b99d';
-  ctx.fillRect(90, 918, 1020, 2);
-  if (to) write('给 ' + to, 90, 965, 'left', '36px ' + sans, '#6f6252');
-  write(greeting, 90, to ? 1028 : 999, 'left', '43px ' + sans, '#25302c');
-  blessingLines.forEach((line, index) => write(line, 90, 1097 + index * 59, 'left', 'bold 48px ' + sans, '#84291f'));
-  write(from ? '—— ' + from : '两个小土豆', 1110, 1224, 'right', '38px ' + sans, '#25302c');
-  write('12 月 24 日 · 平安夜', 1110, 1270, 'right', '30px ' + sans, '#6f6252');
-  const data = canvas.toDataURL('image/png').split(',')[1];
-  const bytes = Uint8Array.from(atob(data), (character) => character.charCodeAt(0));
-  if (cardUrl) URL.revokeObjectURL(cardUrl);
-  cardUrl = URL.createObjectURL(new Blob([bytes], {type: 'image/png'}));
-  cardImage.src = cardUrl;
-  cardDownload.href = cardUrl;
-  cardPreview.showModal();
-}
-
-async function save(button) {
-  button.disabled = true;
-  status.textContent = '';
-  try {
-    const image = await loadPostcardArt();
-    if (current !== 'postcard') return;
-    previewPostcard(image);
-  } catch {
-    if (current === 'postcard') status.textContent = '明信片生成失败，请再试一次。';
-  } finally {
-    button.disabled = false;
-  }
-}
-
 function show(next, {keyboard = false, keepControl = false, finish = false} = {}) {
   if (!Object.hasOwn(scenes, next)) return;
   const previous = scenes[current];
@@ -386,9 +195,19 @@ function show(next, {keyboard = false, keepControl = false, finish = false} = {}
   ++sequence;
   playing = false;
   stopClip();
-  treeReveal?.cancel();
-  treeReveal = undefined;
   current = next;
+  const atTree = next === 'tree';
+  document.body.classList.toggle('at-tree', atTree);
+  if (atTree) {
+    if (location.hash !== '#tree') history.replaceState(null, '', '#tree');
+    treeEnding.enter();
+    window.scrollTo(0, 0);
+    return;
+  }
+  if (location.hash === '#tree') history.replaceState(null, '', location.pathname + location.search);
+  treeEnding.leave();
+  dedication.hidden = next !== 'doorstep';
+  if (next === 'doorstep') treeEnding.preload();
 
   title.innerHTML = scene.title;
   copy.innerHTML = scene.copy;
@@ -404,21 +223,8 @@ function show(next, {keyboard = false, keepControl = false, finish = false} = {}
   fare.hidden = next !== 'ticket';
   windowButton.hidden = next !== 'doorstep';
   coverArt.hidden = next !== 'cover';
-  const atTree = next === 'postcard';
-  for (const element of [treeUnlit, treeLights, treeHint, treeGift]) {
-    element.hidden = !atTree;
-  }
-  giftFields.hidden = true;
-  treeGift.setAttribute('aria-expanded', 'false');
-  treeLights.removeAttribute('aria-busy');
-  setTreeLights(false);
-  syncNames();
   warmPictures(next);
   if (Object.hasOwn(panelClips, next) && !reducedMotion.matches) cueClip(panelClips[next]);
-  if (next === 'doorstep') {
-    if (!treeUnlit.hasAttribute('src')) treeUnlit.src = 'assets/christmas-tree-unlit.webp';
-  }
-
   if (!finish) requestAnimationFrame(() => stage.classList.add('turn'));
   actions.replaceChildren(...scene.actions.map(([label, to], index) => {
     const button = document.createElement('button');
@@ -426,10 +232,6 @@ function show(next, {keyboard = false, keepControl = false, finish = false} = {}
     button.className = index === 0 ? 'button primary' : 'button secondary';
     button.textContent = label;
     button.dataset.to = to;
-    if (to === 'gift') {
-      button.setAttribute('aria-controls', 'gift-fields');
-      button.setAttribute('aria-expanded', 'false');
-    }
     return button;
   }));
 
@@ -496,17 +298,12 @@ async function play(next, options) {
   show(next, {...options, finish: true});
 }
 
-cardPreview.addEventListener('close', () => {
-  actions.querySelector('button')?.focus({preventScroll: true});
-});
-giftFields.addEventListener('input', syncNames);
 document.addEventListener('click', (event) => {
   const button = event.target.closest('button[data-to]');
   if (!button) return;
   const next = button.dataset.to;
   const options = {keyboard: event.detail === 0, keepControl: actions.contains(button)};
-  if (next === 'gift') openGift(options.keyboard);
-  else if (options.keepControl && Object.hasOwn(effects, next)) play(next, options);
+  if (options.keepControl && Object.hasOwn(effects, next)) play(next, options);
   else show(next, options);
 });
 
@@ -530,6 +327,22 @@ let volume;
 let timer;
 let note = 0;
 let audioOn = false;
+
+function ringTreeBell() {
+  if (!audioOn || audio.state !== 'running') return;
+  const now = audio.currentTime;
+  for (const [frequency, strength] of [[1318.51, .42], [2637.02, .12], [3949, .04]]) {
+    const tone = audio.createOscillator();
+    const envelope = audio.createGain();
+    tone.frequency.value = frequency;
+    envelope.gain.setValueAtTime(.0001, now);
+    envelope.gain.exponentialRampToValueAtTime(strength, now + .012);
+    envelope.gain.exponentialRampToValueAtTime(.0001, now + 1.25);
+    tone.connect(envelope).connect(volume);
+    tone.start(now);
+    tone.stop(now + 1.26);
+  }
+}
 
 function playNote() {
   const midi = motif[note];
@@ -576,3 +389,10 @@ sound.addEventListener('click', async () => {
   sound.setAttribute('aria-pressed', String(audioOn));
   sound.querySelector('span').textContent = audioOn ? '关闭音乐' : '开启音乐';
 });
+
+function openLinkedTree() {
+  if (location.hash === '#tree' && current !== 'tree') show('tree');
+  else if (!location.hash && current === 'tree') show('cover');
+}
+window.addEventListener('hashchange', openLinkedTree);
+openLinkedTree();
