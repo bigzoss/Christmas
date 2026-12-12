@@ -1,14 +1,17 @@
-"""Render the four short motion panels from the comic's existing artwork."""
+"""Render the short motion panels from the comic's existing artwork."""
 from argparse import ArgumentParser
 from pathlib import Path
 import math
 import random
+import shutil
 import subprocess
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-ASSETS = Path(__file__).resolve().parents[1] / "dist" / "assets"
+ROOT = Path(__file__).resolve().parents[1]
+RAW_ASSETS = ROOT / "raw-assets"
+ASSETS = ROOT / "dist" / "assets"
 SIZE = (840, 560)
 WIDTH, HEIGHT = SIZE
 FPS = 30
@@ -22,8 +25,13 @@ def smooth(start, end, value):
     return t * t * (3 - 2 * t)
 
 
+def asset_path(name):
+    raw = RAW_ASSETS / name
+    return raw if raw.exists() else ASSETS / name
+
+
 def read(name, tile=None):
-    with Image.open(ASSETS / name) as image:
+    with Image.open(asset_path(name)) as image:
         if tile is not None:
             width, height = image.width // 2, image.height // 2
             left, top = (tile % 2) * width, (tile // 2) * height
@@ -116,7 +124,7 @@ def falling_snow(image, progress, opacity):
 
 
 def fall_frames():
-    ride, empty, down = read("extra.webp", 1), read("motion.webp", 3), read("story.webp", 2)
+    ride, empty, down = read("extra.webp", 1), read("motion.webp", 3), read("fall.webp")
     for frame in range(43):
         t = frame / FPS
         tilt = float(smooth(.07, .39, t))
@@ -152,7 +160,7 @@ def encode(ffmpeg, name, frames):
     args = [
         str(ffmpeg), "-hide_banner", "-loglevel", "error", "-y", "-f", "rawvideo",
         "-pixel_format", "rgb24", "-video_size", f"{WIDTH}x{HEIGHT}", "-framerate", str(FPS),
-        "-i", "pipe:0", "-an", "-c:v", "libx264", "-preset", "medium", "-crf", "22",
+        "-i", "pipe:0", "-an", "-c:v", "libx264", "-preset", "slow", "-crf", "25",
         "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(target),
     ]
     with subprocess.Popen(args, stdin=subprocess.PIPE) as process:
@@ -164,12 +172,26 @@ def encode(ffmpeg, name, frames):
     print(f"{target.name} {target.stat().st_size:,} bytes")
 
 
+def resolve_ffmpeg(explicit):
+    if explicit:
+        return explicit
+    found = shutil.which("ffmpeg")
+    if found:
+        return found
+    import imageio_ffmpeg
+    return imageio_ffmpeg.get_ffmpeg_exe()
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("--ffmpeg", default="ffmpeg")
+    parser.add_argument("--ffmpeg", default=None)
+    parser.add_argument("--only", nargs="+", default=["wind", "kiss", "fall"],
+                        choices=["wind", "kiss", "fall", "tree"])
     args = parser.parse_args()
-    for name, render in (("wind", wind_frames), ("kiss", kiss_frames), ("fall", fall_frames), ("tree", tree_frames)):
-        encode(args.ffmpeg, name, render())
+    ffmpeg = resolve_ffmpeg(args.ffmpeg)
+    renderers = {"wind": wind_frames, "kiss": kiss_frames, "fall": fall_frames, "tree": tree_frames}
+    for name in args.only:
+        encode(ffmpeg, name, renderers[name]())
 
 
 if __name__ == "__main__":

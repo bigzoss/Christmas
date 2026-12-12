@@ -5,12 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f0e4">
   <meta name="description" content="月黑风高，两个小土豆冻得直哆嗦。一部可以点着看的圣诞漫画。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="两个小土豆，蹬回家了">
+  <meta property="og:description" content="月黑风高，两个小土豆冻得直哆嗦。一部可以点着看的圣诞漫画。">
+  <meta property="og:image" content="assets/cover.webp">
+  <meta name="twitter:card" content="summary_large_image">
   <title>两个小土豆，蹬回家了</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/cover.webp" as="image">
-  <link rel="stylesheet" href="style.css">
-  <script src="tree-particles.js" defer></script>
-  <script src="tree.js" defer></script>
-  <script src="story.js" defer></script>
+  <link rel="stylesheet" href="style.css?v=4">
+  <script type="module" src="story.js?v=4"></script>
 </head>
 <body>
   <div class="page">
@@ -22,13 +26,13 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path class="sound-off" d="m16 10 5 5m0-5-5 5"/><path class="sound-on" d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg>
         <span>开启音乐</span>
       </button>
+      <div id="song-player" class="song-player" hidden>
+        <template id="song-embed">
+          <iframe title="网易云音乐播放器 · 李荣浩《我不难过》" src="https://music.163.com/outchain/player?type=2&amp;id=3469027121&amp;auto=1&amp;height=66" width="330" height="86" allow="autoplay" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        </template>
+        <a href="https://y.qq.com/n/ryqq_v2/songDetail/749575969" target="_blank" rel="noopener noreferrer">在 QQ 音乐收听</a>
+      </div>
     </header>
-    <div id="song-player" class="song-player" hidden>
-      <template id="song-embed">
-        <iframe title="网易云音乐播放器 · 李荣浩《我不难过》" src="https://music.163.com/outchain/player?type=2&amp;id=3469027121&amp;auto=1&amp;height=66" width="330" height="86" allow="autoplay" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-      </template>
-      <a href="https://y.qq.com/n/ryqq_v2/songDetail/749575969" target="_blank" rel="noopener noreferrer">在 QQ 音乐收听</a>
-    </div>
     <main id="main">
       <section class="spread" aria-labelledby="title">
         <header class="scene-heading">
@@ -37,7 +41,7 @@
         </header>
         <figure class="picture">
           <div id="stage" class="stage" data-scene="cover" data-clip="">
-            <img id="art" src="assets/cover.webp" alt="雪夜路灯下，两个裹着围巾的小土豆站在单车旁。" width="1536" height="1024" draggable="false">
+            <img id="art" src="assets/cover.webp" alt="雪夜路灯下，两个裹着围巾的小土豆站在单车旁。" width="1200" height="800" draggable="false">
             <video id="panel-video" class="panel-video" playsinline muted preload="none" aria-hidden="true" disablepictureinpicture hidden></video>
             <div class="scarf-motion" aria-hidden="true"></div>
             <div class="snow" aria-hidden="true"></div>
@@ -54,8 +58,11 @@
           <div id="story-copy" class="story-copy"><p>路灯底下，两个人冻得直跺脚。<br>她往他身边挪了半步，他也挪了半步。</p></div>
           <details id="dedication" class="dedication" hidden>
             <summary>为祝福署名 <small>选填</small></summary>
-            <div><label>送给谁<input id="recipient" maxlength="20" placeholder="小土豆" type="text"></label>
-              <label>谁送的<input id="sender" maxlength="20" placeholder="另一只小土豆" type="text"></label></div>
+            <div>
+              <label>送给谁<input id="recipient" maxlength="20" placeholder="小土豆" type="text"></label>
+              <label>谁送的<input id="sender" maxlength="20" placeholder="另一只小土豆" type="text"></label>
+            </div>
+            <button type="button" id="copy-dedication-link" class="button secondary dedication-share">复制专属链接送给 TA</button>
           </details>
           <div id="actions" class="actions"><button type="button" class="button primary" data-to="wind">翻开漫画</button></div>
           <p class="status" id="status" role="status"></p>
@@ -67,8 +74,11 @@
             <img id="winter-fir" alt="整棵深绿色圣诞树，枝头落着薄雪，挂着红球和一颗树顶星。" width="1024" height="1024" draggable="false">
             <canvas id="tree-strand" width="1000" height="1000" aria-hidden="true"></canvas>
           </span>
+          <canvas id="tree-particles" aria-hidden="true"></canvas>
+          <img id="tree-still" alt="星光粒子圣诞树，银白与暖金光点勾勒出层叠松枝与树顶星芒。" width="1024" height="1024" hidden>
           <span id="tree-invitation">最后这盏灯，留给你来开。</span>
         </button>
+        <p id="tree-hint" hidden>🖐️ 张手星海 · ✊ 握拳雪橇筑树 · ✌️ 召唤雪橇</p>
         <div id="winter-letter" aria-live="polite" aria-atomic="false">
           <h1 id="winter-salute"></h1>
           <div id="winter-lines" hidden>
@@ -76,7 +86,31 @@
             <p>下次风再大，后座也给你留着。</p>
             <p id="winter-signature"></p>
           </div>
+          <div id="tree-controls" class="tree-controls" hidden>
+            <button type="button" id="mode-tree" class="tree-pill active-pill" aria-pressed="true">星光圣诞树</button>
+            <button type="button" id="mode-sleigh" class="tree-pill" aria-pressed="false">麋鹿雪橇</button>
+            <button type="button" id="mode-gallery" class="tree-pill" aria-pressed="false">回忆星海</button>
+            <button type="button" id="toggle-gesture" class="tree-pill" aria-pressed="false">开启手势控制</button>
+            <button type="button" id="share-tree" class="tree-pill">复制专属链接送给 TA</button>
+            <button type="button" id="replay-comic" class="tree-pill">重看漫画</button>
+          </div>
+          <p id="tree-status" class="tree-status" role="status"></p>
         </div>
+        <aside id="gesture-hud" class="gesture-hud" aria-label="手势识别预览" hidden>
+          <div class="gesture-view">
+            <video id="gesture-video" playsinline muted></video>
+            <canvas id="gesture-overlay" width="320" height="240" aria-hidden="true"></canvas>
+            <span id="gesture-badge" class="gesture-badge">等待手势</span>
+          </div>
+          <div class="gesture-loop" aria-label="手势闭环状态">
+            <span id="loop-sleigh">🦌 雪橇</span>
+            <span class="loop-arrow" aria-hidden="true">→</span>
+            <span id="loop-tree">🎄 树</span>
+            <span class="loop-arrow" aria-hidden="true">→</span>
+            <span id="loop-gallery">✨ 星海</span>
+          </div>
+          <p id="gesture-next-tip" class="gesture-legend">🖐️ 张手绽放星海 · ✊ 握拳雪橇筑树</p>
+        </aside>
       </section>
       <nav class="chapters" aria-label="漫画章节">
         <button type="button" data-to="cover" aria-current="step">封面</button>
