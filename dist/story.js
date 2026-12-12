@@ -321,15 +321,13 @@ for (let n = 0; n < 20; n++) {
 warmPictures('cover');
 
 const sound = document.querySelector('#sound-button');
-const motif = [72, 76, 79, null, 81, 79, 76, null, 74, 77, 81, null, 79, 76, 72, null];
+const songPlayer = document.querySelector('#song-player');
+const songEmbed = document.querySelector('#song-embed');
 let audio;
 let volume;
-let timer;
-let note = 0;
-let audioOn = false;
 
 function ringTreeBell() {
-  if (!audioOn || audio.state !== 'running') return;
+  if (songPlayer.hidden || audio?.state !== 'running') return;
   const now = audio.currentTime;
   for (const [frequency, strength] of [[1318.51, .42], [2637.02, .12], [3949, .04]]) {
     const tone = audio.createOscillator();
@@ -344,50 +342,27 @@ function ringTreeBell() {
   }
 }
 
-function playNote() {
-  const midi = motif[note];
-  note = (note + 1) % motif.length;
-  if (midi === null || audio.state !== 'running') return;
-  const when = audio.currentTime;
-  const voice = audio.createOscillator();
-  const envelope = audio.createGain();
-  voice.type = 'sine';
-  voice.frequency.value = 440 * 2 ** ((midi - 69) / 12);
-  envelope.gain.setValueAtTime(.0001, when);
-  envelope.gain.exponentialRampToValueAtTime(.32, when + .025);
-  envelope.gain.exponentialRampToValueAtTime(.0001, when + 1.1);
-  voice.connect(envelope).connect(volume);
-  voice.start(when);
-  voice.stop(when + 1.12);
-}
-
-sound.addEventListener('click', async () => {
-  if (audioOn) {
-    clearInterval(timer);
-    volume.gain.setTargetAtTime(0, audio.currentTime, .04);
-    audioOn = false;
-  } else {
-    sound.disabled = true;
+sound.addEventListener('click', () => {
+  const open = songPlayer.hidden;
+  songPlayer.hidden = !open;
+  sound.setAttribute('aria-expanded', String(open));
+  sound.querySelector('span').textContent = open ? '关闭音乐' : '开启音乐';
+  if (open) {
+    songEmbed.after(songEmbed.content.cloneNode(true));
+    // The player supplies the song. Web Audio is used only for the tree bell.
     try {
       if (!audio) {
         audio = new AudioContext();
         volume = audio.createGain();
         volume.connect(audio.destination);
       }
-      await audio.resume();
       volume.gain.setTargetAtTime(.12, audio.currentTime, .04);
-      note = 0;
-      playNote();
-      timer = setInterval(playNote, 465);
-      audioOn = true;
-    } catch {
-      status.textContent = '当前浏览器无法播放音乐。';
-    } finally {
-      sound.disabled = false;
-    }
+      audio.resume().catch(() => {});
+    } catch {}
+  } else {
+    songPlayer.querySelector('iframe').remove();
+    if (volume) volume.gain.setTargetAtTime(0, audio.currentTime, .04);
   }
-  sound.setAttribute('aria-pressed', String(audioOn));
-  sound.querySelector('span').textContent = audioOn ? '关闭音乐' : '开启音乐';
 });
 
 function openLinkedTree() {
