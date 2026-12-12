@@ -200,7 +200,7 @@ function show(next, {keyboard = false, keepControl = false, finish = false} = {}
   document.body.classList.toggle('at-tree', atTree);
   if (atTree) {
     if (location.hash !== '#tree') history.replaceState(null, '', '#tree');
-    treeEnding.enter();
+    treeEnding.enter(keyboard);
     window.scrollTo(0, 0);
     return;
   }

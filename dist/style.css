@@ -218,9 +218,10 @@ body.at-tree {
   mask-image: radial-gradient(ellipse 20% 43% at 50% 38%, black 77%, transparent 100%),
               radial-gradient(ellipse 38% 42% at 50% 57%, black 84%, transparent 100%),
               radial-gradient(ellipse 49% 27% at 50% 77%, black 83%, transparent 100%);
-  filter: brightness(.84) saturate(.88); transition: filter 2s ease-out;
+  filter: brightness(.84) saturate(.88); transition: filter 2s ease-out, opacity 1.25s ease;
 }
 #tree-ending:is([data-phase="lighting"], [data-phase="lit"]) .tree-art img { filter: brightness(1.08) saturate(1.1); }
+#tree-ending.particle-tree .tree-art img { opacity: .16; }
 .tree-art::before, .tree-art::after {
   content: ""; position: absolute; z-index: 1; pointer-events: none; opacity: 0;
   transition: opacity .25s ease-out;

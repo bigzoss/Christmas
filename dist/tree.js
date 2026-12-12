@@ -14,7 +14,7 @@ function createTreeEnding(onStar) {
   const names = new URLSearchParams(location.search);
   recipient.value = (names.get('to') || '').trim().slice(0, 20);
   sender.value = (names.get('from') || '').trim().slice(0, 20);
-  let frame, letterTimer;
+  let frame, letterTimer, drawParticles;
   let requestedWhileLoading = false;
 
   // Coordinates use a 1000-unit square registered to the painted tree.
@@ -70,11 +70,14 @@ function createTreeEnding(onStar) {
     ctx.stroke();
   }
 
-  function paint(progress) {
+  function paint(progress, seconds = 0) {
     if (!ctx) return;
     ctx.clearRect(0, 0, 1000, 1000);
+    ctx.globalAlpha = 1 - .69 * Math.min(1, seconds / 1.25);
     strokeWire(1, '#b19a642b', 1.4);
     strokeWire(progress, '#edb76eaa', 1.7);
+    ctx.globalAlpha = 1;
+    if (seconds) drawParticles(ctx, seconds, !reduced.matches);
     for (const bulb of bulbs) {
       if (bulb.t > progress) break;
       const size = (bulb.t === 0 ? 97 : 68) * (1 - .28 * bulb.t);
@@ -86,10 +89,11 @@ function createTreeEnding(onStar) {
     if (!art.hasAttribute('src')) art.src = 'assets/winter-fir.webp';
   }
 
-  function enter() {
+  function enter(focus = false) {
     preload();
     ending.hidden = false;
     ending.dataset.phase = 'loading';
+    ending.classList.remove('particle-tree');
     requestedWhileLoading = false;
     salute.textContent = '';
     lines.hidden = true;
@@ -99,7 +103,7 @@ function createTreeEnding(onStar) {
     button.setAttribute('aria-label', '点亮圣诞树');
     if (art.complete && art.naturalWidth) ready();
     else if (art.complete) showImageError();
-    button.focus({preventScroll: true});
+    if (focus) button.focus({preventScroll: true});
   }
 
   function leave() {
@@ -136,6 +140,30 @@ function createTreeEnding(onStar) {
     signature.textContent = '—— ' + (sender.value.trim() || '另一只小土豆');
     if (reduced.matches) lines.hidden = false;
     else letterTimer = setTimeout(() => { lines.hidden = false; }, 520);
+    if (!ctx) return;
+    try {
+      drawParticles ??= createTreeParticles(art, bulbs);
+    } catch {
+      return;
+    }
+    if (!drawParticles) return;
+
+    ending.classList.add('particle-tree');
+    const start = performance.now();
+    let lastPaint = start;
+    function transform(now) {
+      const seconds = (now - start) / 1000;
+      if (reduced.matches || seconds >= 4) {
+        paint(1, 4);
+        return;
+      }
+      if (now - lastPaint >= 30) {
+        paint(1, seconds);
+        lastPaint = now;
+      }
+      frame = requestAnimationFrame(transform);
+    }
+    transform(start);
   }
 
   function light() {
