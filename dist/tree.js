@@ -70,14 +70,14 @@ function createTreeEnding(onStar) {
     ctx.stroke();
   }
 
-  function paint(progress, seconds = 0) {
+  function paint(progress) {
     if (!ctx) return;
     ctx.clearRect(0, 0, 1000, 1000);
-    ctx.globalAlpha = 1 - .69 * Math.min(1, seconds / 1.25);
+
     strokeWire(1, '#b19a642b', 1.4);
     strokeWire(progress, '#edb76eaa', 1.7);
     ctx.globalAlpha = 1;
-    if (seconds) drawParticles(ctx, seconds, !reduced.matches);
+
     for (const bulb of bulbs) {
       if (bulb.t > progress) break;
       const size = (bulb.t === 0 ? 97 : 68) * (1 - .28 * bulb.t);
@@ -108,6 +108,7 @@ function createTreeEnding(onStar) {
 
   function leave() {
     cancelAnimationFrame(frame);
+    drag = null;
     clearTimeout(letterTimer);
     ending.hidden = true;
     requestedWhileLoading = false;
@@ -142,29 +143,73 @@ function createTreeEnding(onStar) {
     else letterTimer = setTimeout(() => { lines.hidden = false; }, 520);
     if (!ctx) return;
     try {
-      drawParticles ??= createTreeParticles(art, bulbs);
+      drawParticles ??= createTreeParticles(art, bulbs, lamp);
     } catch {
       return;
     }
     if (!drawParticles) return;
 
     ending.classList.add('particle-tree');
-    const start = performance.now();
-    let lastPaint = start;
-    function transform(now) {
-      const seconds = (now - start) / 1000;
-      if (reduced.matches || seconds >= 4) {
-        paint(1, 4);
-        return;
-      }
-      if (now - lastPaint >= 30) {
-        paint(1, seconds);
-        lastPaint = now;
-      }
-      frame = requestAnimationFrame(transform);
-    }
-    transform(start);
+    button.setAttribute('aria-disabled', 'false');
+    button.setAttribute('aria-label', '粒子圣诞树，左右方向键旋转，回车散开，星号键点亮星星');
+    invitation.hidden = false;
+    invitation.textContent = reduced.matches ? '左右拖动，转一转圣诞树' : '拖动旋转 · 点树身散开 · 轻点树顶星';
+    yaw = 0;
+    startTime = performance.now();
+    flareTime = startTime;
+    scatterTime = -Infinity;
+    render(startTime);
   }
+
+  let yaw = 0, startTime, last = 0, scatterTime, flareTime, drag, moved;
+  const active = () => !ending.hidden && ending.classList.contains('particle-tree');
+  function render(now) {
+    if (!active()) return;
+    cancelAnimationFrame(frame);
+    const motion = !reduced.matches;
+    if (!motion || now - last >= (drag || now - scatterTime < 1600 ? 24 : 48)) {
+      last = now;
+      const elapsed = motion ? Math.max(0, now - startTime) / 1000 : 4;
+      const scatter = motion ? Math.sin(Math.PI * Math.min(1, (now - scatterTime) / 1550)) : 0;
+      ctx.clearRect(0, 0, 1000, 1000);
+      drawParticles(ctx, elapsed, motion, yaw, scatter, motion ? (now - flareTime) / 1300 : 1);
+    }
+    if (motion) frame = requestAnimationFrame(render);
+  }
+  button.addEventListener('pointerdown', e => {
+    moved = false;
+    if (!active() || !e.isPrimary) return;
+    drag = {id: e.pointerId, x: e.clientX, yaw};
+    button.setPointerCapture(e.pointerId);
+  });
+  button.addEventListener('pointermove', e => {
+    if (drag?.id !== e.pointerId) return;
+    const dx = e.clientX - drag.x;
+    if (Math.abs(dx) > 5) moved = true;
+    if (moved) {
+      yaw = drag.yaw + dx * 5 / button.offsetWidth;
+      render(performance.now());
+    }
+  });
+  button.addEventListener('lostpointercapture', () => { drag = null; });
+  function sparkle(star) {
+    if (star) {
+      flareTime = performance.now();
+      onStar();
+    } else scatterTime = performance.now();
+    if (reduced.matches) yaw += .35;
+    render(performance.now());
+  }
+  button.addEventListener('keydown', e => {
+    if (!active()) return;
+    if (e.key === '*') sparkle(true);
+    if (['ArrowLeft', 'ArrowRight'].includes(e.key)) {
+      e.preventDefault();
+      yaw += e.key === 'ArrowLeft' ? -.25 : .25;
+      render(performance.now());
+    }
+  });
+  reduced.addEventListener('change', () => render(performance.now()));
 
   function light() {
     ending.dataset.phase = 'lighting';
@@ -181,7 +226,13 @@ function createTreeEnding(onStar) {
     advance(start);
   }
 
-  button.addEventListener('click', () => {
+  button.addEventListener('click', e => {
+    if (active()) {
+      if (e.detail && moved) return;
+      const rect = button.getBoundingClientRect();
+      sparkle(e.detail && e.clientY < rect.top + rect.height * .18 && Math.abs(e.clientX - rect.left - rect.width / 2) < rect.width * .13);
+      return;
+    }
     if (ending.dataset.phase === 'waiting') light();
     else if (ending.dataset.phase === 'loading') requestedWhileLoading = true;
     else if (ending.dataset.phase === 'error') {

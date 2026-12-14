@@ -1,4 +1,4 @@
-function createTreeParticles(art, bulbs) {
+function createTreeParticles(art, bulbs, lamp) {
   const sampleSize = 250;
   const sample = document.createElement('canvas');
   sample.width = sample.height = sampleSize;
@@ -14,7 +14,7 @@ function createTreeParticles(art, bulbs) {
     '#eaa65c', '#ffdb8c', '#fff2bd', '#ee9083'
   ];
   const particles = [];
-  const sparks = [];
+
   let seed = 1224;
   function random() {
     seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
@@ -46,38 +46,55 @@ function createTreeParticles(art, bulbs) {
         lift: (10 + random() * 28) * (.6 + y / 1600),
         sway: (x - 500) * (.045 + random() * .055)
       };
+      // Give each painted needle depth within its tier of branches.
+      const extent = y > 879 ? 45 : (y - 90) * .45 + 27;
+      const depth = Math.sqrt(Math.max(0, extent ** 2 - (x - 498) ** 2));
+      particle.z = depth * Math.sin(random() * Math.PI * 2);
       particles.push(particle);
-      if ((warm || snow || ornament) && glint > .84 && random() < .19) {
-        sparks.push({x, y, color, speed: .63 + random() * .37, phase: random() * 2 * Math.PI});
-      }
     }
   }
   if (particles.length < 300) return null;
-
-  return function drawParticles(ctx, seconds, motion) {
+  const lights = Array.from({length: 142}, (_, i) => {
+    const t = i / 142, a = t * Math.PI * 9 - .48;
+    const r = 340 * (1 - t) ** .89;
+    return {x: r * Math.sin(a), z: r * Math.cos(a), y: 824 - 715 * t, a};
+  });
+  const flakes = Array.from({length: 80}, () => [1000 * random(), 1000 * random(), 1 + random() * 2]);
+  return function drawParticles(ctx, seconds, motion, angle, scatter, flare) {
     const blend = Math.min(1, seconds / 1.25);
     const wave = motion ? Math.sin(Math.PI * blend) : 0;
-    const shimmer = motion ? Math.min(1, Math.max(0, (4 - seconds) / 1.8)) : 0;
-    for (const particle of particles) {
-      const {x, y, phase, radius, alpha, color, sway, lift} = particle;
-      const beat = Math.sin(phase + seconds * 2.7);
-      ctx.globalAlpha = Math.min(1, blend * alpha * (1 + .18 * beat * shimmer));
-      ctx.fillStyle = colors[color];
+    const c = Math.cos(angle), s = Math.sin(angle);
+    ctx.fillStyle = '#fff8e7';
+    for (const [x, y, size] of flakes) {
+      ctx.globalAlpha = .18 * size;
+      ctx.fillRect(x + 10 * Math.sin(y + seconds), (y + seconds * size * 9) % 1000, size, size);
+    }
+    for (const p of particles) {
+      const dx = p.x - 498, z = p.z * c - dx * s;
+      const beat = motion ? Math.sin(p.phase + seconds * 2.7) : 0;
+      const spread = scatter * p.lift * 6;
+      const x = 498 + dx * c + p.z * s + wave * p.sway + spread * Math.cos(p.phase);
+      const y = p.y - p.lift * wave + spread * Math.sin(p.phase);
+      const r = p.radius * (1 + z / 1050);
+      ctx.globalAlpha = Math.min(1, blend * p.alpha * (.88 + z / 1150 + .19 * beat));
+      ctx.fillStyle = colors[p.color];
       ctx.beginPath();
-      ctx.arc(x + wave * sway + beat * shimmer * 1.6, y - lift * wave, radius, 0, Math.PI * 2);
+      ctx.arc(x, y, r, 0, Math.PI * 2);
       ctx.fill();
     }
-    if (motion) {
-      const fade = Math.max(0, Math.sin(Math.PI * Math.min(1, seconds / 3)));
-      for (const spark of sparks) {
-        const step = seconds * spark.speed;
-        const x = spark.x + Math.sin(spark.phase + step) * step * 22;
-        const y = spark.y - step * 54;
-        ctx.fillStyle = colors[spark.color];
-        ctx.globalAlpha = fade * (.54 + .3 * Math.sin(spark.phase + step * 4));
-        ctx.beginPath();
-        ctx.arc(x, y, 2.5 - step * .4, 0, Math.PI * 2);
-        ctx.fill();
+    for (const l of lights) {
+      const z = l.z * c - l.x * s;
+      ctx.globalAlpha = (z < 0 ? .14 : .94) * (1 - scatter * .76);
+      const x = 498 + (l.x * c + l.z * s) * (1 + scatter);
+      const y = l.y + z * .09 + scatter * 145 * Math.sin(l.a * 23);
+      const size = 62 + 13 * Math.sin(l.a * 11 + seconds * 2);
+      ctx.drawImage(lamp, x - size / 2, y - size / 2, size, size);
+    }
+    if (flare < 1) {
+      ctx.globalAlpha = 1 - flare;
+      for (let i = 0; i < 56; i++) {
+        const a = i * 2.4, r = (70 + i * 4) * Math.sqrt(flare);
+        ctx.drawImage(lamp, 477 + r * Math.cos(a), 55 + r * Math.sin(a) + 185 * flare ** 2, 42, 42);
       }
     }
     ctx.globalAlpha = 1;

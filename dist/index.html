@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f0e4">
+  <meta name="theme-color" content="#faf5eb">
   <meta name="description" content="月黑风高，两个小土豆冻得直哆嗦。一部可以点着看的圣诞漫画。">
   <title>两个小土豆，蹬回家了</title>
   <link rel="preload" href="assets/cover.webp" as="image">
@@ -12,15 +12,14 @@
   <script src="tree.js" defer></script>
   <script src="story.js" defer></script>
 </head>
-<body>
+<body data-scene="cover">
   <div class="page">
     <header class="masthead">
       <button class="brand" id="cover-button" type="button" data-to="cover" aria-label="两个小土豆，返回封面">
-        <span class="brand-mark" aria-hidden="true">✳</span><span>两个小土豆</span>
+        <span class="brand-mark" aria-hidden="true"></span><span>两个小土豆</span>
       </button>
       <button class="sound" id="sound-button" type="button" aria-expanded="false" aria-controls="song-player">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path class="sound-off" d="m16 10 5 5m0-5-5 5"/><path class="sound-on" d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg>
-        <span>开启音乐</span>
+        <i aria-hidden="true"></i><b>我不难过<small>李荣浩</small></b><span>开启音乐</span>
       </button>
     </header>
     <div id="song-player" class="song-player" hidden>
@@ -32,7 +31,7 @@
     <main id="main">
       <section class="spread" aria-labelledby="title">
         <header class="scene-heading">
-          <p class="kicker"><span id="kicker">圣诞互动漫画</span><span id="caption">平安夜</span></p>
+          <p class="kicker"><span id="kicker">December 24th</span><span id="caption">平安夜限定故事</span></p>
           <h1 id="title" tabindex="-1">两个小土豆，<br><em>蹬回家了</em></h1>
         </header>
         <figure class="picture">
@@ -49,15 +48,16 @@
             <div id="fare" class="fare" hidden aria-label="漫画罚单，50元"><span>平安夜罚单</span><strong>¥50</strong></div>
             <button type="button" id="window-button" class="window-button" data-to="tree" aria-label="点亮画里的窗灯" hidden>点亮窗灯</button>
           </div>
+          <div class="stamp" aria-hidden="true">MERRY<br><strong>12 · 24</strong><br>CHRISTMAS</div>
         </figure>
         <div class="reading">
-          <div id="story-copy" class="story-copy"><p>路灯底下，两个人冻得直跺脚。<br>她往他身边挪了半步，他也挪了半步。</p></div>
+          <div id="story-copy" class="story-copy"><p>那天的风很大。<br>大到吹乱了她的刘海，<br>也吹来了一个吻。</p></div>
           <details id="dedication" class="dedication" hidden>
             <summary>为祝福署名 <small>选填</small></summary>
             <div><label>送给谁<input id="recipient" maxlength="20" placeholder="小土豆" type="text"></label>
               <label>谁送的<input id="sender" maxlength="20" placeholder="另一只小土豆" type="text"></label></div>
           </details>
-          <div id="actions" class="actions"><button type="button" class="button primary" data-to="wind">翻开漫画</button></div>
+          <div id="actions" class="actions"><button type="button" class="button primary" data-to="wind">翻开我们的故事</button></div>
           <p class="status" id="status" role="status"></p>
         </div>
       </section>
@@ -72,21 +72,21 @@
         <div id="winter-letter" aria-live="polite" aria-atomic="false">
           <h1 id="winter-salute"></h1>
           <div id="winter-lines" hidden>
-            <p>愿你这个冬天，手是暖的，心里也是。</p>
-            <p>下次风再大，后座也给你留着。</p>
+            <p>愿这个冬天，有人陪你看雪，替你挡风。</p>
+            <p>要是明年还没学会骑车，<br>我的后座，还给你留着。</p>
             <p id="winter-signature"></p>
           </div>
         </div>
       </section>
       <nav class="chapters" aria-label="漫画章节">
-        <button type="button" data-to="cover" aria-current="step">封面</button>
-        <button type="button" data-to="wind">大风</button>
-        <button type="button" data-to="kiss">吧唧</button>
-        <button type="button" data-to="pedal">单车</button>
-        <button type="button" data-to="home">回家</button>
+        <button type="button" data-to="cover" aria-current="step"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v20M3 7l18 10M3 17 21 7M9 4l3 3 3-3M9 20l3-3 3 3"/></svg>平安夜</button>
+        <button type="button" data-to="wind"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 8h11a3 3 0 1 0-3-3M4 12h15a3 3 0 1 0-3-3M2 16h10a3 3 0 1 1-3 3"/></svg>起风了</button>
+        <button type="button" data-to="kiss"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21 4 13C-3 5 7 0 12 7 17 0 27 5 20 13Z"/></svg>亲一下</button>
+        <button type="button" data-to="pedal"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 19a4 4 0 1 1 0-8 4 4 0 1 1 0 8M18 19a4 4 0 1 1 0-8 4 4 0 1 1 0 8M6 15l4-7h5l-4 7H6M11 15 8 5H5M18 15 14 4h4"/></svg>摔一跤</button>
+        <button type="button" data-to="home"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 5 11h3l-5 7h18l-5-7h3ZM12 18v4"/></svg>回家啦</button>
       </nav>
     </main>
-    <footer><span>送给一起回家的人</span><span lang="en">Merry Christmas</span></footer>
+    <footer><span>献给那个陪我一起回家的人。</span><span lang="en">Written for you, with love.</span></footer>
   </div>
 </body>
 </html>

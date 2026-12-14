@@ -19,8 +19,8 @@ const pictures = {
 
 const scenes = {
   cover: {
-    title: '两个小土豆，<br><em>蹬回家了</em>', copy: '<p>路灯底下，两个人冻得直跺脚。<br>她往他身边挪了半步，他也挪了半步。</p>',
-    pic: 'cover', caption: '平安夜', chapter: 'cover', label: '圣诞互动漫画', actions: [['翻开漫画', 'wind']]
+    title: '两个小土豆，<br><em>蹬回家了</em>', copy: '<p>那天的风很大。<br>大到吹乱了她的刘海，<br>也吹来了一个吻。</p>',
+    pic: 'cover', caption: '平安夜限定故事', chapter: 'cover', label: 'December 24th', actions: [['翻开我们的故事', 'wind']]
   },
   wind: {
     title: '风<em>来了。</em>', copy: '<p>她的刘海垂到了眼睛上。他把手从兜里抽出来，刚要替她拨一拨……</p>',
@@ -196,6 +196,8 @@ function show(next, {keyboard = false, keepControl = false, finish = false} = {}
   playing = false;
   stopClip();
   current = next;
+  document.body.dataset.scene = next;
+  document.querySelector('.chapters').style.setProperty('--step', chapters.findIndex(b => b.dataset.to === scene.chapter));
   const atTree = next === 'tree';
   document.body.classList.toggle('at-tree', atTree);
   if (atTree) {
