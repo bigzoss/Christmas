@@ -18,16 +18,12 @@
       <button class="brand" id="cover-button" type="button" data-to="cover" aria-label="两个小土豆，返回封面">
         <span class="brand-mark" aria-hidden="true"></span><span>两个小土豆</span>
       </button>
-      <button class="sound" id="sound-button" type="button" aria-expanded="false" aria-controls="song-player">
+      <button class="sound" id="sound-button" type="button" aria-pressed="false" aria-label="背景音乐，李荣浩《我不难过》" aria-controls="song-player">
         <i aria-hidden="true"></i><b>我不难过<small>李荣浩</small></b><span>开启音乐</span>
       </button>
     </header>
-    <div id="song-player" class="song-player" hidden>
-      <template id="song-embed">
-        <iframe title="网易云音乐播放器 · 李荣浩《我不难过》" src="https://music.163.com/outchain/player?type=2&amp;id=3469027121&amp;auto=1&amp;height=66" width="330" height="86" allow="autoplay" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-      </template>
-      <a href="https://y.qq.com/n/ryqq_v2/songDetail/749575969" target="_blank" rel="noopener noreferrer">在 QQ 音乐收听</a>
-    </div>
+    <audio id="song-player" src="assets/music.mp3" loop preload="none"></audio>
+    <div id="music-error" role="status" hidden>音乐加载失败，请点击右上角重试。</div>
     <main id="main">
       <section class="spread" aria-labelledby="title">
         <header class="scene-heading">

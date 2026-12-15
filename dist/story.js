@@ -324,12 +324,13 @@ warmPictures('cover');
 
 const sound = document.querySelector('#sound-button');
 const songPlayer = document.querySelector('#song-player');
-const songEmbed = document.querySelector('#song-embed');
+const musicError = document.querySelector('#music-error');
+songPlayer.volume = .38;
 let audio;
 let volume;
 
 function ringTreeBell() {
-  if (songPlayer.hidden || audio?.state !== 'running') return;
+  if (songPlayer.paused || audio?.state !== 'running') return;
   const now = audio.currentTime;
   for (const [frequency, strength] of [[1318.51, .42], [2637.02, .12], [3949, .04]]) {
     const tone = audio.createOscillator();
@@ -344,28 +345,50 @@ function ringTreeBell() {
   }
 }
 
-sound.addEventListener('click', () => {
-  const open = songPlayer.hidden;
-  songPlayer.hidden = !open;
-  sound.setAttribute('aria-expanded', String(open));
-  sound.querySelector('span').textContent = open ? '关闭音乐' : '开启音乐';
-  if (open) {
-    songEmbed.after(songEmbed.content.cloneNode(true));
-    // The player supplies the song. Web Audio is used only for the tree bell.
-    try {
-      if (!audio) {
-        audio = new AudioContext();
-        volume = audio.createGain();
-        volume.connect(audio.destination);
-      }
-      volume.gain.setTargetAtTime(.12, audio.currentTime, .04);
-      audio.resume().catch(() => {});
-    } catch {}
-  } else {
-    songPlayer.querySelector('iframe').remove();
-    if (volume) volume.gain.setTargetAtTime(0, audio.currentTime, .04);
-  }
+function updateMusic() {
+  const playing = !songPlayer.paused && !songPlayer.error;
+  sound.setAttribute('aria-pressed', String(playing));
+  sound.querySelector('span').textContent = playing ? '暂停音乐' : '播放音乐';
+  if (volume) volume.gain.setTargetAtTime(playing ? .12 : 0, audio.currentTime, .04);
+}
+songPlayer.addEventListener('playing', updateMusic);
+songPlayer.addEventListener('pause', updateMusic);
+songPlayer.addEventListener('error', () => {
+  musicError.hidden = false;
+  updateMusic();
 });
+
+function startMusic() {
+  musicError.hidden = true;
+  if (songPlayer.error) songPlayer.load();
+  songPlayer.play().catch(error => {
+    if (error.name !== 'AbortError') {
+      musicError.hidden = false;
+      updateMusic();
+    }
+  });
+  // Unlock the optional tree bell in the same user gesture.
+  try {
+    if (!audio) {
+      audio = new AudioContext();
+      volume = audio.createGain();
+      volume.connect(audio.destination);
+    }
+    audio.resume().catch(() => {});
+  } catch {}
+}
+
+let musicChosen = false;
+sound.addEventListener('click', () => {
+  musicChosen = true;
+  if (songPlayer.paused || songPlayer.error) startMusic();
+  else songPlayer.pause();
+});
+document.addEventListener('click', event => {
+  if (musicChosen || !event.target.closest('[data-to]:not([data-to="cover"]), #light-tree')) return;
+  musicChosen = true;
+  startMusic();
+}, true);
 
 function openLinkedTree() {
   if (location.hash === '#tree' && current !== 'tree') show('tree');
