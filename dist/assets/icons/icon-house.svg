@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="house-wall" x1="16" y1="28" x2="48" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f6e7cb"/>
+      <stop offset="1" stop-color="#d4bb94"/>
+    </linearGradient>
+    <radialGradient id="house-win" cx="50%" cy="50%" r="60%">
+      <stop offset="0" stop-color="#fff9db"/>
+      <stop offset="1" stop-color="#f7b74a"/>
+    </radialGradient>
+  </defs>
+  <!-- Chimney & curling smoke -->
+  <rect x="40" y="13" width="7" height="14" rx="1.5" fill="#8b4636" stroke="#3d241d" stroke-width="1.6"/>
+  <path d="M44 10 C43 7 47 6 46 3" fill="none" stroke="#cfdce8" stroke-width="2" stroke-linecap="round"/>
+  <!-- House body -->
+  <path d="M16 30 L32 17 L48 30 L48 53 L16 53 Z" fill="url(#house-wall)" stroke="#4c3828" stroke-width="2" stroke-linejoin="round"/>
+  <!-- Wooden door -->
+  <rect x="28" y="39" width="8" height="14" rx="1" fill="#7c482b" stroke="#3e2415" stroke-width="1.6"/>
+  <circle cx="34" cy="46.5" r="1" fill="#ffe099"/>
+  <!-- Warm glowing windows -->
+  <rect x="19.5" y="35" width="6.5" height="7" rx="1" fill="url(#house-win)" stroke="#4c3828" stroke-width="1.4"/>
+  <rect x="38" y="35" width="6.5" height="7" rx="1" fill="url(#house-win)" stroke="#4c3828" stroke-width="1.4"/>
+  <!-- Snow-covered roof -->
+  <path d="M11 31 L32 13 L53 31" fill="none" stroke="#9d382d" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M10 30.5 C16 25 25 18 32 12 C39 18 48 25 54 30.5 C51 33 47 30 43 27 C39 24 35 20 32 17 C29 20 25 24 21 27 C17 30 13 33 10 30.5 Z" fill="#fffaf0" stroke="#7c92a4" stroke-width="1.4" stroke-linejoin="round"/>
+</svg>

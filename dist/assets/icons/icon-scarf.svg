@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="scarf-cream" x1="12" y1="14" x2="52" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fffaf0"/>
+      <stop offset="0.6" stop-color="#f2e2c6"/>
+      <stop offset="1" stop-color="#d8c09c"/>
+    </linearGradient>
+    <linearGradient id="scarf-fold" x1="14" y1="16" x2="48" y2="32" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fffdf8"/>
+      <stop offset="1" stop-color="#e5d0ae"/>
+    </linearGradient>
+  </defs>
+  <!-- Fluttering back tail -->
+  <path d="M35 28 C44 33 50 40 54 48 L43 52 C39 44 34 37 27 33 Z" fill="url(#scarf-cream)" stroke="#6d5642" stroke-width="2" stroke-linejoin="round"/>
+  <!-- Front hanging tail -->
+  <path d="M18 29 C16 39 14 46 11 52 L24 54 C26 46 28 39 30 30 Z" fill="url(#scarf-cream)" stroke="#6d5642" stroke-width="2" stroke-linejoin="round"/>
+  <!-- Knitted stripes on tails -->
+  <path d="M15 44 L24 46 M13 49 L23 51" stroke="#b6483b" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M40 43 L49 39 M42 48 L51 44" stroke="#b6483b" stroke-width="1.8" stroke-linecap="round"/>
+  <!-- Fringes -->
+  <path d="M12 52 L10 57 M16 53 L14.5 58 M20 53.5 L19 58.5 M23.5 54 L23 58.5" stroke="#6d5642" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M44 51.5 L45.5 56.5 M48 50 L50 55 M51.5 48.5 L54 53" stroke="#6d5642" stroke-width="1.6" stroke-linecap="round"/>
+  <!-- Neck loop -->
+  <path d="M15 21 C15 13 47 13 47 21 C47 28 39 32 31 32 C23 32 15 28 15 21 Z" fill="url(#scarf-fold)" stroke="#6d5642" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M21 20 C26 23 36 23 41 20" fill="none" stroke="#c8b08c" stroke-width="1.6" stroke-linecap="round"/>
+</svg>

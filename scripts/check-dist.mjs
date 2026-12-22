@@ -24,14 +24,14 @@ const combinedText = [html, css, storyJs, treeJs, particlesJs, gestureJs].join('
 const errors = [];
 
 // 1. Verify every assets/... reference and pictures[...] entry exists on disk
-const assetMatches = [...combinedText.matchAll(/assets\/([a-zA-Z0-9._-]+)/g)]
+const assetMatches = [...combinedText.matchAll(/assets\/([a-zA-Z0-9._/-]+)/g)]
   .map((m) => m[1])
   .filter((name) => name !== 'clip-');
 const referencedAssets = new Set(assetMatches);
 
 const pictureBlock = storyJs.match(/const pictures = \{([\s\S]*?)\n\};/);
 if (pictureBlock) {
-  for (const m of pictureBlock[1].matchAll(/\[\s*'([^']+\.(?:webp|png|jpg))'/g)) {
+  for (const m of pictureBlock[1].matchAll(/\[\s*'([^']+\.(?:webp|png|jpg|svg))'/g)) {
     referencedAssets.add(m[1]);
   }
 }
@@ -41,17 +41,29 @@ for (const clip of ['clip-wind.mp4', 'clip-kiss.mp4', 'clip-fall.mp4']) {
 }
 
 for (const name of referencedAssets) {
-  const full = path.join(assetsDir, name);
+  const full = path.join(assetsDir, ...name.split('/'));
   if (!fs.existsSync(full)) {
     errors.push(`Missing referenced asset: dist/assets/${name}`);
   }
 }
 
-// 2. Verify no orphan files exist in dist/assets/
-const diskAssets = fs.readdirSync(assetsDir);
-for (const name of diskAssets) {
-  if (!referencedAssets.has(name)) {
-    errors.push(`Orphan asset in dist/assets/: ${name}`);
+// 2. Verify no orphan files exist in dist/assets/ (recursively)
+function walkRelativeFiles(dir, prefix = '') {
+  const out = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...walkRelativeFiles(full, rel));
+    else out.push(rel);
+  }
+  return out;
+}
+
+const diskAssets = walkRelativeFiles(assetsDir);
+for (const rel of diskAssets) {
+  if (rel.endsWith('-license.txt')) continue;
+  if (!referencedAssets.has(rel)) {
+    errors.push(`Orphan asset in dist/assets/: ${rel}`);
   }
 }
 

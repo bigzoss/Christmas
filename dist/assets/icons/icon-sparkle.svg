@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="sparkle-card" x1="16" y1="20" x2="46" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#223b66"/>
+      <stop offset="1" stop-color="#101f3a"/>
+    </linearGradient>
+    <linearGradient id="sparkle-pic" x1="20" y1="24" x2="42" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffd99a"/>
+      <stop offset="1" stop-color="#8bb8f2"/>
+    </linearGradient>
+  </defs>
+  <!-- Shooting star arc -->
+  <path d="M8 22 Q28 7 52 13" fill="none" stroke="#ffe3a6" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+  <!-- Mini framed memory polaroid -->
+  <g transform="rotate(-7 32 37)">
+    <rect x="17" y="21" width="30" height="33" rx="4" fill="url(#sparkle-card)" stroke="#ffe0a3" stroke-width="2"/>
+    <rect x="21" y="25" width="22" height="19" rx="2" fill="url(#sparkle-pic)"/>
+    <path d="M21 41 L28 34 L34 39 L38 36 L43 41 L43 44 L21 44 Z" fill="#2d4c7a" opacity="0.75"/>
+    <circle cx="38" cy="30" r="2.2" fill="#fff7d6"/>
+  </g>
+  <!-- Four-point stars -->
+  <path d="M51 7 L52.7 11.3 L57 13 L52.7 14.7 L51 19 L49.3 14.7 L45 13 L49.3 11.3 Z" fill="#fff7d4" stroke="#b9832a" stroke-width="1"/>
+  <path d="M13 43 L14.2 45.8 L17 47 L14.2 48.2 L13 51 L11.8 48.2 L9 47 L11.8 45.8 Z" fill="#9ec8ff"/>
+</svg>

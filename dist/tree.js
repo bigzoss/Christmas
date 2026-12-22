@@ -1,5 +1,13 @@
-import { createTreeParticles } from './tree-particles.js?v=4';
-import { createGestureController } from './gesture.js?v=4';
+import { createTreeParticles } from './tree-particles.js?v=10';
+import { createGestureController } from './gesture.js?v=10';
+
+const BLESSINGS = [
+  ['愿你这个冬天，手是暖的，心里也是。', '下次风再大，后座也给你留着。'],
+  ['愿这个冬天，有人陪你看雪，替你挡风。', '要是明年还没学会骑车，我的后座，还给你留着。'],
+  ['雪落了一整夜，刚好够我们一起踩出脚印。', '新的一年，也请多指教呀，小土豆。'],
+  ['路灯很亮，围巾很软，回家的路刚刚好。', '只要你在后座，再远的风都是顺风。'],
+  ['把这整片星光和麋鹿雪橇都送给你。', '愿往后每个平安夜，身边还是同一个人。'],
+];
 
 const MEMORIES = [
   { src: 'assets/cover.webp', label: '雪夜路灯' },
@@ -20,7 +28,10 @@ export function createTreeEnding({ onStar, onReplay, ensureAudio }) {
   const particles = document.querySelector('#tree-particles');
   const still = document.querySelector('#tree-still');
   const ctx = canvas.getContext('2d');
+  const treeSky = document.querySelector('#tree-sky');
   const invitation = document.querySelector('#tree-invitation');
+  const inviteText = invitation?.querySelector('.invite-text');
+  const inviteSub = invitation?.querySelector('.invite-sub');
   const hint = document.querySelector('#tree-hint');
   const controls = document.querySelector('#tree-controls');
   const modeTreeBtn = document.querySelector('#mode-tree');
@@ -35,34 +46,20 @@ export function createTreeEnding({ onStar, onReplay, ensureAudio }) {
   const loopTree = document.querySelector('#loop-tree');
   const loopGallery = document.querySelector('#loop-gallery');
   const gestureNextTip = document.querySelector('#gesture-next-tip');
-  const shareBtn = document.querySelector('#share-tree');
-  const copyDedicationBtn = document.querySelector('#copy-dedication-link');
+  const shuffleBlessingBtn = document.querySelector('#shuffle-blessing');
   const replayBtn = document.querySelector('#replay-comic');
   const treeStatus = document.querySelector('#tree-status');
-  const dedicationStatus = document.querySelector('#status');
   const salute = document.querySelector('#winter-salute');
   const lines = document.querySelector('#winter-lines');
   const signature = document.querySelector('#winter-signature');
-  const recipient = document.querySelector('#recipient');
-  const sender = document.querySelector('#sender');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
   const params = new URLSearchParams(location.search);
-  const initialTo = (params.get('to') || sessionStorage.getItem('potato_to') || '').trim().slice(0, 20);
-  const initialFrom = (params.get('from') || sessionStorage.getItem('potato_from') || '').trim().slice(0, 20);
-  recipient.value = initialTo;
-  sender.value = initialFrom;
-
-  function persistDedication() {
-    try {
-      sessionStorage.setItem('potato_to', recipient.value.trim().slice(0, 20));
-      sessionStorage.setItem('potato_from', sender.value.trim().slice(0, 20));
-    } catch {}
-  }
-  recipient.addEventListener('input', persistDedication);
-  sender.addEventListener('input', persistDedication);
+  const toName = (params.get('to') || '').trim().slice(0, 20);
+  const fromName = (params.get('from') || '').trim().slice(0, 20);
 
   let frame = 0;
+  let waitingFrame = 0;
   let letterTimer = 0;
   let loadFallbackTimer = 0;
   let particleCtrl = null;
@@ -92,6 +89,7 @@ export function createTreeEnding({ onStar, onReplay, ensureAudio }) {
   let orbitY = 0;
   let targetOrbitX = 0;
   let targetOrbitY = 0;
+  let starFlare = 0;
 
   let dragging = false;
   let dragDistance = 0;
@@ -157,61 +155,94 @@ export function createTreeEnding({ onStar, onReplay, ensureAudio }) {
     ctx.stroke();
   }
 
-  function paint(progress) {
+  function populateTreeSky() {
+    if (!treeSky || treeSky.childElementCount > 0) return;
+    let seed = 20261225;
+    const rand = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+    const frag = document.createDocumentFragment();
+
+    for (let i = 0; i < 44; i++) {
+      const star = document.createElement('span');
+      star.className = 'sky-star';
+      const sz = (1.2 + rand() * 2.2).toFixed(1) + 'px';
+      star.style.width = sz;
+      star.style.height = sz;
+      star.style.left = (2 + rand() * 96).toFixed(1) + '%';
+      star.style.top = (2 + rand() * 76).toFixed(1) + '%';
+      star.style.background = rand() < 0.5 ? '#ffe3a6' : rand() < 0.8 ? '#ffd084' : '#eef2ff';
+      if (rand() > 0.7) star.style.boxShadow = '0 0 6px #ffe8bd99';
+      star.style.setProperty('--base-op', (0.18 + rand() * 0.32).toFixed(2));
+      star.style.setProperty('--dur', (2.6 + rand() * 3.8).toFixed(2) + 's');
+      star.style.setProperty('--delay', (-rand() * 5).toFixed(2) + 's');
+      frag.append(star);
+    }
+
+    for (let i = 0; i < 10; i++) {
+      const bokeh = document.createElement('span');
+      bokeh.className = 'sky-bokeh';
+      const sz = (22 + rand() * 24).toFixed(0) + 'px';
+      const left = i % 2 === 0 ? 4 + rand() * 24 : 72 + rand() * 22;
+      const top = 8 + rand() * 68;
+      bokeh.style.width = sz;
+      bokeh.style.height = sz;
+      bokeh.style.left = left.toFixed(1) + '%';
+      bokeh.style.top = top.toFixed(1) + '%';
+      bokeh.style.setProperty('--bokeh-op', (0.20 + rand() * 0.24).toFixed(2));
+      bokeh.style.setProperty('--dur', (4.5 + rand() * 4.0).toFixed(2) + 's');
+      bokeh.style.setProperty('--delay', (-rand() * 6).toFixed(2) + 's');
+      frag.append(bokeh);
+    }
+
+    for (let i = 0; i < 16; i++) {
+      const flake = document.createElement('span');
+      flake.className = 'sky-snow';
+      const sz = (2.0 + rand() * 2.8).toFixed(1) + 'px';
+      flake.style.width = sz;
+      flake.style.height = sz;
+      flake.style.left = (rand() * 98).toFixed(1) + '%';
+      flake.style.setProperty('--snow-op', (0.24 + rand() * 0.38).toFixed(2));
+      flake.style.setProperty('--drift', (-24 + rand() * 48).toFixed(0) + 'px');
+      flake.style.setProperty('--dur', (10 + rand() * 9).toFixed(1) + 's');
+      flake.style.setProperty('--delay', (-rand() * 14).toFixed(1) + 's');
+      frag.append(flake);
+    }
+
+    for (let i = 0; i < 2; i++) {
+      const meteor = document.createElement('span');
+      meteor.className = 'sky-meteor';
+      meteor.style.left = (12 + i * 44) + '%';
+      meteor.style.top = (10 + i * 8) + '%';
+      meteor.style.setProperty('--dur', (7.5 + i * 3.5) + 's');
+      meteor.style.setProperty('--delay', (1.2 + i * 4.2) + 's');
+      frag.append(meteor);
+    }
+
+    treeSky.append(frag);
+  }
+  populateTreeSky();
+
+  function setInvitationText(main, sub) {
+    if (inviteText) inviteText.textContent = main;
+    else if (invitation) invitation.textContent = main;
+    if (inviteSub) inviteSub.textContent = sub;
+  }
+
+  function paint(progress, firstPulse = 1) {
     if (!ctx) return;
     ctx.clearRect(0, 0, 1000, 1000);
     strokeWire(1, '#b19a642b', 1.4);
     strokeWire(progress, '#edb76eaa', 1.7);
     for (const bulb of bulbs) {
       if (bulb.t > progress) break;
-      const size = (bulb.t === 0 ? 97 : 68) * (1 - 0.28 * bulb.t);
+      const baseSize = (bulb.t === 0 ? 102 : 68) * (1 - 0.28 * bulb.t);
+      const size = bulb.t === 0 ? baseSize * firstPulse : baseSize;
       ctx.drawImage(lamp, bulb.x - size / 2, bulb.y - size / 2, size, size);
+      if (bulb.t === 0 && progress === 0) {
+        ctx.drawImage(lamp, bulb.x - size * 0.65, bulb.y - size * 0.65, size * 1.3, size * 1.3);
+      }
     }
   }
 
-  function buildShareUrl() {
-    const url = new URL(location.pathname || '/', location.origin === 'null' ? location.href : location.origin);
-    const toVal = recipient.value.trim().slice(0, 20);
-    const fromVal = sender.value.trim().slice(0, 20);
-    if (toVal) url.searchParams.set('to', toVal);
-    if (fromVal) url.searchParams.set('from', fromVal);
-    return url.toString();
-  }
-
-  async function copyText(text) {
-    if (navigator.clipboard?.writeText) {
-      try {
-        await navigator.clipboard.writeText(text);
-        return true;
-      } catch {}
-    }
-    try {
-      const box = document.createElement('textarea');
-      box.value = text;
-      box.setAttribute('readonly', '');
-      box.style.position = 'fixed';
-      box.style.opacity = '0';
-      document.body.append(box);
-      box.select();
-      const ok = document.execCommand('copy');
-      box.remove();
-      return ok;
-    } catch {
-      return false;
-    }
-  }
-
-  async function handleShare(statusTarget) {
-    const url = buildShareUrl();
-    const copied = await copyText(url);
-    const message = copied
-      ? '专属链接已复制，发给 TA 吧 ✨'
-      : '请从浏览器地址栏复制当前链接分享给 TA';
-    if (statusTarget) statusTarget.textContent = message;
-  }
-
-  copyDedicationBtn?.addEventListener('click', () => handleShare(dedicationStatus));
-  shareBtn?.addEventListener('click', () => handleShare(treeStatus));
   replayBtn?.addEventListener('click', () => onReplay?.());
 
   function updateLoopHud() {
@@ -329,9 +360,25 @@ export function createTreeEnding({ onStar, onReplay, ensureAudio }) {
   modeSleighBtn?.addEventListener('click', () => setMode('sleigh'));
   modeGalleryBtn?.addEventListener('click', () => setMode('gallery'));
 
+  let blessingIndex = 0;
+
+  shuffleBlessingBtn?.addEventListener('click', () => {
+    blessingIndex = (blessingIndex + 1) % BLESSINGS.length;
+    const [line1, line2] = BLESSINGS[blessingIndex];
+    const paragraphs = lines.querySelectorAll('p:not(#winter-signature)');
+    if (paragraphs[0]) paragraphs[0].textContent = line1;
+    if (paragraphs[1]) paragraphs[1].textContent = line2;
+    lines.classList.remove('blessing-refresh');
+    requestAnimationFrame(() => lines.classList.add('blessing-refresh'));
+    onStar?.();
+  });
+
   function updateGestureBtn(active) {
     if (!toggleGestureBtn) return;
-    toggleGestureBtn.textContent = active ? '关闭手势控制' : '开启手势控制';
+    const label = toggleGestureBtn.querySelector('.pill-label');
+    const text = active ? '关闭手势控制' : '开启手势控制';
+    if (label) label.textContent = text;
+    else toggleGestureBtn.textContent = text;
     toggleGestureBtn.setAttribute('aria-pressed', String(active));
     toggleGestureBtn.classList.toggle('active-pill', active);
   }
@@ -395,7 +442,7 @@ export function createTreeEnding({ onStar, onReplay, ensureAudio }) {
   }
 
   function preload() {
-    if (!art.hasAttribute('src')) art.src = 'assets/winter-fir.webp';
+    if (!art.hasAttribute('src')) art.src = 'assets/winter-fir.webp?v=9';
     if (reduced.matches || rendererUnavailable) {
       if (!still.hasAttribute('src')) still.src = 'assets/particle-fir.webp';
       return;
@@ -411,8 +458,8 @@ export function createTreeEnding({ onStar, onReplay, ensureAudio }) {
       starLitFired = true;
       onStar?.();
     }
-    salute.textContent = '圣诞快乐呀，' + (recipient.value.trim() || '小土豆') + '。';
-    signature.textContent = '—— ' + (sender.value.trim() || '另一只小土豆');
+    salute.textContent = '圣诞快乐呀，' + (toName || '小土豆') + '。';
+    signature.textContent = '—— ' + (fromName || '另一只小土豆');
     if (reduced.matches) {
       lines.hidden = false;
     } else {
@@ -505,6 +552,7 @@ export function createTreeEnding({ onStar, onReplay, ensureAudio }) {
       const dt = Math.min(0.05, Math.max(0, (now - lastNow) / 1000));
       lastNow = now;
       animTime += dt;
+      starFlare = Math.max(0, starFlare - dt * 1.45);
 
       if (sequenceMode === 'intro') {
         sequenceElapsed += dt;
@@ -639,6 +687,7 @@ export function createTreeEnding({ onStar, onReplay, ensureAudio }) {
         sleighDive,
         orbitX,
         orbitY,
+        starFlare,
       });
       frame = requestAnimationFrame(animate);
     }
@@ -712,6 +761,45 @@ export function createTreeEnding({ onStar, onReplay, ensureAudio }) {
   button.addEventListener('pointerup', stopDragging);
   button.addEventListener('pointercancel', stopDragging);
 
+  function triggerStarFlare() {
+    starFlare = 1;
+    onStar?.();
+    if (treeStatus && currentMode === 'tree' && sequenceMode === 'none') {
+      treeStatus.textContent = '✨ 树顶星芒闪烁，许个平安夜心愿吧';
+    }
+  }
+
+  document.addEventListener('keydown', (event) => {
+    if (ending.hidden || ending.dataset.phase !== 'lit' || rendererUnavailable || reduced.matches) return;
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (event.key === '*') {
+      event.preventDefault();
+      triggerStarFlare();
+      return;
+    }
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      targetOrbitX = Math.max(-1.35, targetOrbitX - 0.35);
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      targetOrbitX = Math.min(1.35, targetOrbitX + 0.35);
+    }
+  });
+
+  reduced.addEventListener?.('change', () => {
+    if (ending.hidden) return;
+    if (ending.dataset.phase === 'lit') {
+      if (reduced.matches) showStill();
+      else if (!rendererUnavailable) startParticles();
+    } else if (ending.dataset.phase === 'waiting') {
+      cancelAnimationFrame(waitingFrame);
+      if (reduced.matches) paint(0, 1);
+      else waitingFrame = requestAnimationFrame(paintWaiting);
+    }
+  });
+
   function crown() {
     paint(1);
     ending.dataset.phase = 'lit';
@@ -745,6 +833,7 @@ export function createTreeEnding({ onStar, onReplay, ensureAudio }) {
   }
 
   function light() {
+    cancelAnimationFrame(waitingFrame);
     ensureAudio?.();
     ending.dataset.phase = 'lighting';
     button.setAttribute('aria-disabled', 'true');
@@ -762,18 +851,28 @@ export function createTreeEnding({ onStar, onReplay, ensureAudio }) {
     advance(start);
   }
 
+  function paintWaiting(now) {
+    if (ending.hidden || ending.dataset.phase !== 'waiting' || reduced.matches) return;
+    const pulse = 1.0 + 0.16 * Math.sin(now * 0.0032);
+    paint(0, pulse);
+    waitingFrame = requestAnimationFrame(paintWaiting);
+  }
+
   function ready() {
     if (ending.hidden || ending.dataset.phase !== 'loading') return;
     ending.dataset.phase = 'waiting';
-    paint(0);
+    paint(0, 1);
+    cancelAnimationFrame(waitingFrame);
+    if (!reduced.matches) waitingFrame = requestAnimationFrame(paintWaiting);
     if (requestedWhileLoading) light();
   }
 
   function showImageError() {
     if (ending.hidden) return;
+    cancelAnimationFrame(waitingFrame);
     ending.dataset.phase = 'error';
     requestedWhileLoading = false;
-    invitation.textContent = '树还没展开，轻点再试一次。';
+    setInvitationText('树还没展开，轻点再试一次。', '点击重新加载');
     button.setAttribute('aria-label', '重新加载圣诞树');
   }
   art.addEventListener('load', ready);
@@ -781,6 +880,7 @@ export function createTreeEnding({ onStar, onReplay, ensureAudio }) {
 
   function enter(focus = false) {
     cancelAnimationFrame(frame);
+    cancelAnimationFrame(waitingFrame);
     clearTimeout(letterTimer);
     clearTimeout(loadFallbackTimer);
     stopGesture();
@@ -798,10 +898,11 @@ export function createTreeEnding({ onStar, onReplay, ensureAudio }) {
     spreadProgress = 0;
     sleighMix = 0;
     targetSleighMix = 0;
+    starFlare = 0;
     salute.textContent = '';
     lines.hidden = true;
     invitation.hidden = false;
-    invitation.textContent = '最后这盏灯，留给你来开。';
+    setInvitationText('最后这盏灯，留给你来开。', '轻点圣诞树 · 点亮平安夜星光');
     if (controls) controls.hidden = true;
     if (hint) hint.hidden = true;
     if (treeStatus) treeStatus.textContent = '';
@@ -815,6 +916,7 @@ export function createTreeEnding({ onStar, onReplay, ensureAudio }) {
 
   function leave() {
     cancelAnimationFrame(frame);
+    cancelAnimationFrame(waitingFrame);
     clearTimeout(letterTimer);
     clearTimeout(loadFallbackTimer);
     stopGesture();
@@ -822,11 +924,18 @@ export function createTreeEnding({ onStar, onReplay, ensureAudio }) {
     requestedWhileLoading = false;
   }
 
-  button.addEventListener('click', () => {
+  button.addEventListener('click', (event) => {
     if (suppressNextClick) return;
     if (ending.dataset.phase === 'waiting') {
       light();
     } else if (ending.dataset.phase === 'lit') {
+      if (currentMode === 'tree' && sequenceMode === 'none' && event.detail !== 0) {
+        const rect = button.getBoundingClientRect();
+        if (event.clientY < rect.top + rect.height * 0.22 && Math.abs(event.clientX - rect.left - rect.width / 2) < rect.width * 0.16) {
+          triggerStarFlare();
+          return;
+        }
+      }
       if (currentMode === 'gallery') startSleighToTreeLoop();
       else if (currentMode === 'sleigh' && sequenceMode === 'none') startDiveToTree();
       else setMode('gallery');

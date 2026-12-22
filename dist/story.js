@@ -1,4 +1,4 @@
-import { createTreeEnding } from './tree.js?v=4';
+import { createTreeEnding } from './tree.js?v=11';
 
 const pictures = {
   cover: ['cover.webp', '雪夜的路灯下，两人裹着围巾，站在一辆薄荷绿单车旁。'],
@@ -24,9 +24,13 @@ const scenes = {
     title: '两个小土豆，<br><em>蹬回家了</em>',
     copy: '<p>路灯底下，两个人冻得直跺脚。<br>她往他身边挪了半步，他也挪了半步。</p>',
     pic: 'cover',
-    caption: '平安夜',
+    caption: '平安夜限定故事',
     chapter: 'cover',
-    label: '圣诞互动漫画',
+    label: 'December 24th',
+    branch: '主线',
+    step: 1,
+    total: 9,
+    prev: null,
     actions: [['翻开漫画', 'wind']],
     preload: ['windReady'],
   },
@@ -37,6 +41,10 @@ const scenes = {
     caption: '路灯下',
     chapter: 'wind',
     label: '第一幕',
+    branch: '主线',
+    step: 2,
+    total: 9,
+    prev: 'cover',
     actions: [['风再大点', 'gust']],
     clip: 'wind',
     preload: ['wind'],
@@ -48,6 +56,10 @@ const scenes = {
     caption: '路灯下',
     chapter: 'wind',
     label: '第一幕',
+    branch: '主线',
+    step: 3,
+    total: 9,
+    prev: 'wind',
     actions: [['看他干嘛', 'kiss']],
     dialogue: '这下不用扒拉了。',
     preload: ['kiss'],
@@ -59,6 +71,10 @@ const scenes = {
     caption: '路灯下',
     chapter: 'kiss',
     label: '第二幕',
+    branch: '主线',
+    step: 4,
+    total: 9,
+    prev: 'gust',
     actions: [['亲回去', 'reply']],
     clip: 'kiss',
     preload: ['reply'],
@@ -71,6 +87,10 @@ const scenes = {
     caption: '路灯下',
     chapter: 'kiss',
     label: '第二幕',
+    branch: '主线',
+    step: 5,
+    total: 9,
+    prev: 'kiss',
     actions: [['追上去看看', 'pedal']],
     impact: '吧唧！',
     preload: ['pedal'],
@@ -82,6 +102,10 @@ const scenes = {
     caption: '雪路上',
     chapter: 'pedal',
     label: '第三幕',
+    branch: '主线',
+    step: 6,
+    total: 9,
+    prev: 'reply',
     actions: [['再蹬一下', 'fall']],
     clip: 'fall',
     preload: ['fall'],
@@ -94,6 +118,10 @@ const scenes = {
     caption: '雪路上',
     chapter: 'pedal',
     label: '第三幕',
+    branch: '主线',
+    step: 7,
+    total: 9,
+    prev: 'pedal',
     actions: [['你载我。', 'home'], ['我还能骑！', 'wheelie']],
     impact: '噗！',
     preload: ['home', 'wheelie'],
@@ -105,6 +133,10 @@ const scenes = {
     caption: '回家的路上',
     chapter: 'home',
     label: '第四幕',
+    branch: '主线',
+    step: 8,
+    total: 9,
+    prev: 'fall',
     actions: [['骑到门口', 'doorstep']],
     preload: ['doorstep'],
   },
@@ -115,9 +147,12 @@ const scenes = {
     caption: '家门口',
     chapter: 'home',
     label: '第四幕',
+    branch: '主线',
+    step: 9,
+    total: 9,
+    prev: 'home',
     actions: [['点亮窗灯', 'tree']],
     showWindowButton: true,
-    showDedication: true,
     preloadTree: true,
   },
   tree: { chapter: 'home' },
@@ -128,16 +163,24 @@ const scenes = {
     caption: '雪路上',
     chapter: 'pedal',
     label: '番外 1 / 5',
+    branch: '番外',
+    step: 1,
+    total: 5,
+    prev: 'fall',
     actions: [['试试前车篮', 'basket']],
     preload: ['basket'],
   },
   basket: {
-    title: '往前<em>坐坐。</em>',
+    title: '先<em>坐一下。</em>',
     copy: '<p>她把围巾往前车篮里一垫，坐了进去。</p>' + speech('他', '你先别动，我看看这篮子牢不牢。'),
     pic: 'basket',
     caption: '前车篮里',
     chapter: 'pedal',
     label: '番外 2 / 5',
+    branch: '番外',
+    step: 2,
+    total: 5,
+    prev: 'wheelie',
     actions: [['扶一下车篮', 'spill']],
     preload: ['spill'],
   },
@@ -148,6 +191,10 @@ const scenes = {
     caption: '车篮旁边',
     chapter: 'pedal',
     label: '番外 3 / 5',
+    branch: '番外',
+    step: 3,
+    total: 5,
+    prev: 'basket',
     actions: [['扫一辆', 'scooter']],
     preload: ['scooter'],
   },
@@ -158,6 +205,10 @@ const scenes = {
     caption: '街角',
     chapter: 'pedal',
     label: '番外 4 / 5',
+    branch: '番外',
+    step: 4,
+    total: 5,
+    prev: 'spill',
     actions: [['看看是谁', 'ticket']],
     preload: ['ticket'],
   },
@@ -168,6 +219,10 @@ const scenes = {
     caption: '街角',
     chapter: 'pedal',
     label: '番外 5 / 5',
+    branch: '番外',
+    step: 5,
+    total: 5,
+    prev: 'scooter',
     actions: [['还是骑单车回家', 'home'], ['重看番外', 'wheelie']],
     motion: 'ticket',
     showFare: true,
@@ -176,7 +231,8 @@ const scenes = {
 };
 
 function speech(speaker, words) {
-  return '<p class="line"><span class="speaker">' + speaker + '</span><q>' + words + '</q></p>';
+  const roleClass = speaker === '她' ? 'speaker-her' : 'speaker-him';
+  return `<p class="line"><span class="speaker ${roleClass}">${speaker}</span><q>${words}</q></p>`;
 }
 
 const title = document.querySelector('#title');
@@ -190,24 +246,65 @@ const windowButton = document.querySelector('#window-button');
 const coverArt = document.querySelector('#cover-art');
 const impact = document.querySelector('#impact');
 const dialogue = document.querySelector('#dialogue');
-const dedication = document.querySelector('#dedication');
+const branchHint = document.querySelector('#branch-hint');
+const progressFill = document.querySelector('#progress-fill');
+const sceneProgress = document.querySelector('#scene-progress');
+const stageCue = document.querySelector('#stage-cue');
+const stageSparkles = document.querySelector('#stage-sparkles');
+const fontSizeBtn = document.querySelector('#font-size-button');
+const sfxBtn = document.querySelector('#sfx-button');
 const spread = document.querySelector('.spread');
 const chaptersNav = document.querySelector('.chapters');
+const readingTip = document.querySelector('.reading-tip');
 const footerEl = document.querySelector('footer');
 const panelVideo = document.querySelector('#panel-video');
 const chapters = [...document.querySelectorAll('.chapters button')];
+const snow = document.querySelector('.snow');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 let current = 'cover';
 let sequence = 0;
 let playing = false;
 let cancelVideo;
+let suppressStageClickUntil = 0;
 const motionClips = { gust: 'wind', reply: 'kiss', fall: 'fall' };
 const warmedUrls = new Set();
 
+// Persist visited scenes & reading preferences
+const visitedScenes = new Set(['cover']);
+try {
+  const saved = JSON.parse(sessionStorage.getItem('potato_visited') || '[]');
+  if (Array.isArray(saved)) {
+    for (const s of saved) if (Object.hasOwn(scenes, s)) visitedScenes.add(s);
+  }
+} catch {}
+
+let sfxEnabled = true;
+try {
+  if (localStorage.getItem('potato_sfx') === 'off') sfxEnabled = false;
+  if (localStorage.getItem('potato_text_size') === 'large') {
+    document.documentElement.dataset.textSize = 'large';
+  }
+} catch {}
+
+function updateFontSizeUi() {
+  if (!fontSizeBtn) return;
+  const isLarge = document.documentElement.dataset.textSize === 'large';
+  fontSizeBtn.setAttribute('aria-pressed', String(isLarge));
+  fontSizeBtn.textContent = isLarge ? '标准字' : '大字';
+}
+updateFontSizeUi();
+
+fontSizeBtn?.addEventListener('click', () => {
+  const nextLarge = document.documentElement.dataset.textSize !== 'large';
+  document.documentElement.dataset.textSize = nextLarge ? 'large' : '';
+  try { localStorage.setItem('potato_text_size', nextLarge ? 'large' : 'normal'); } catch {}
+  updateFontSizeUi();
+});
+
 const sound = document.querySelector('#sound-button');
 const songPlayer = document.querySelector('#song-player');
-const songEmbed = document.querySelector('#song-embed');
+const musicError = document.querySelector('#music-error');
 let audio;
 let volume;
 
@@ -230,7 +327,42 @@ function ensureAudio() {
   }
 }
 
+function playUiChime(kind = 'turn') {
+  if (!sfxEnabled) return;
+  const ctx = ensureAudio();
+  if (!ctx || ctx.state !== 'running') return;
+  const now = ctx.currentTime;
+  const notes = kind === 'sparkle' ? [1046.5, 1318.5] : [783.99, 987.77];
+  notes.forEach((freq, idx) => {
+    const t0 = now + idx * 0.045;
+    const osc = ctx.createOscillator();
+    const env = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    env.gain.setValueAtTime(0.0001, t0);
+    env.gain.exponentialRampToValueAtTime(0.11, t0 + 0.01);
+    env.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.24);
+    osc.connect(env).connect(volume);
+    osc.start(t0);
+    osc.stop(t0 + 0.25);
+  });
+}
+
+function updateSfxUi() {
+  if (!sfxBtn) return;
+  sfxBtn.setAttribute('aria-pressed', String(sfxEnabled));
+}
+updateSfxUi();
+
+sfxBtn?.addEventListener('click', () => {
+  sfxEnabled = !sfxEnabled;
+  try { localStorage.setItem('potato_sfx', sfxEnabled ? 'on' : 'off'); } catch {}
+  updateSfxUi();
+  if (sfxEnabled) playUiChime('sparkle');
+});
+
 function ringTreeBell() {
+  if (!sfxEnabled) return;
   const ctx = ensureAudio();
   if (!ctx || ctx.state !== 'running') return;
   const now = ctx.currentTime;
@@ -341,6 +473,49 @@ function setDialogue(text = '') {
   dialogue.hidden = !text;
 }
 
+function recordVisited(sceneKey) {
+  visitedScenes.add(sceneKey);
+  try {
+    sessionStorage.setItem('potato_visited', JSON.stringify([...visitedScenes]));
+  } catch {}
+}
+
+function updateBranchHint(sceneKey) {
+  if (!branchHint) return;
+  if (sceneKey !== 'doorstep') {
+    branchHint.hidden = true;
+    return;
+  }
+  branchHint.hidden = false;
+  if (visitedScenes.has('ticket')) {
+    branchHint.innerHTML = '<span>✨ 已解锁全部 15 幕主线与番外故事！</span>';
+  } else {
+    branchHint.innerHTML =
+      '<span>还有 5 幕搞笑番外（前车篮 &amp; 小电驴罚单）没看过喔！</span>' +
+      '<button type="button" data-to="wheelie">去看看番外 ›</button>';
+  }
+}
+
+function spawnSparkles(clientX, clientY) {
+  if (!stageSparkles || reducedMotion.matches) return;
+  const rect = stage.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  const x = clientX - rect.left;
+  const y = clientY - rect.top;
+  for (let i = 0; i < 8; i++) {
+    const dot = document.createElement('span');
+    dot.className = 'sparkle-dot';
+    const angle = (Math.PI * 2 * i) / 8 + Math.random() * 0.45;
+    const dist = 16 + Math.random() * 28;
+    dot.style.left = x + 'px';
+    dot.style.top = y + 'px';
+    dot.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+    dot.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
+    stageSparkles.append(dot);
+    setTimeout(() => dot.remove(), 600);
+  }
+}
+
 function syncHistory(next, mode) {
   if (mode === 'none') return;
   const targetUrl = next === 'tree'
@@ -365,12 +540,15 @@ function show(next, { keyboard = false, keepControl = false, finish = false, his
   playing = false;
   if (!finish) stopClip();
   current = next;
+  recordVisited(next);
   syncHistory(next, historyMode);
 
   const atTree = next === 'tree';
+  document.body.dataset.scene = next;
   document.body.classList.toggle('at-tree', atTree);
   if (spread) spread.hidden = atTree;
   if (chaptersNav) chaptersNav.hidden = atTree;
+  if (readingTip) readingTip.hidden = atTree;
   if (footerEl) footerEl.hidden = atTree;
 
   if (atTree) {
@@ -381,17 +559,32 @@ function show(next, { keyboard = false, keepControl = false, finish = false, his
   }
 
   treeEnding.leave();
-  dedication.hidden = !scene.showDedication;
   if (scene.preloadTree) treeEnding.preload();
+  updateBranchHint(next);
 
   title.innerHTML = scene.title;
   copy.innerHTML = scene.copy;
+  if (!reducedMotion.matches) {
+    copy.classList.remove('fade-in');
+    requestAnimationFrame(() => copy.classList.add('fade-in'));
+  }
   status.textContent = '';
   document.querySelector('#kicker').textContent = scene.label;
   document.querySelector('#caption').textContent = scene.caption;
+  if (sceneProgress && scene.step) {
+    sceneProgress.textContent = `${scene.branch} ${scene.step} / ${scene.total}`;
+  }
+  if (progressFill && scene.step) {
+    progressFill.style.width = ((scene.step / scene.total) * 100).toFixed(1) + '%';
+  }
+
   stage.classList.remove('turn');
   stage.dataset.scene = next;
   stage.dataset.motion = scene.motion || '';
+  const canClickAdvance = scene.actions.length === 1 && next !== 'cover' && next !== 'doorstep';
+  stage.classList.toggle('can-advance', canClickAdvance);
+  if (stageCue) stageCue.hidden = !canClickAdvance;
+
   setPicture(scene.pic);
   setImpact(finish && scene.impact ? scene.impact : '');
   setDialogue(scene.dialogue || '');
@@ -402,18 +595,34 @@ function show(next, { keyboard = false, keepControl = false, finish = false, his
   if (scene.clip && !reducedMotion.matches) cueClip(scene.clip);
   if (!finish) requestAnimationFrame(() => stage.classList.add('turn'));
 
-  actions.replaceChildren(...scene.actions.map(([label, to], index) => {
+  const buttons = scene.actions.map(([label, to], index) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = index === 0 ? 'button primary' : 'button secondary';
     button.textContent = label;
     button.dataset.to = to;
     return button;
-  }));
+  });
+  if (scene.prev) {
+    const backBtn = document.createElement('button');
+    backBtn.type = 'button';
+    backBtn.className = 'button prev-btn';
+    backBtn.textContent = '← 上一幕';
+    backBtn.dataset.to = scene.prev;
+    backBtn.dataset.nav = 'back';
+    buttons.push(backBtn);
+  }
+  actions.replaceChildren(...buttons);
 
+  const chapterIdx = chapters.findIndex((b) => b.dataset.to === scene.chapter);
+  if (chapterIdx >= 0) chaptersNav?.style.setProperty('--step', String(chapterIdx));
+
+  const visitedChapters = new Set([...visitedScenes].map((k) => scenes[k]?.chapter));
   for (const button of chapters) {
-    if (button.dataset.to === scene.chapter) button.setAttribute('aria-current', 'step');
+    const ch = button.dataset.to;
+    if (ch === scene.chapter) button.setAttribute('aria-current', 'step');
     else button.removeAttribute('aria-current');
+    button.classList.toggle('visited', visitedChapters.has(ch));
   }
   if (keyboard) {
     const target = keepControl ? actions.querySelector('button') : title;
@@ -457,7 +666,6 @@ async function play(next, options) {
   const completed = await playClip(motionClips[next]);
   if (token !== sequence) return;
   if (completed) {
-    // Decode destination artwork before hiding the video element to avoid a 1-frame flash.
     const scene = scenes[next];
     if (scene?.pic) setPicture(scene.pic);
     await Promise.race([
@@ -483,18 +691,66 @@ async function play(next, options) {
   show(next, { ...options, finish: true });
 }
 
+function advanceTo(next, options) {
+  const isBack = options.isBack;
+  playUiChime('turn');
+  if (!isBack && options.allowEffect && Object.hasOwn(effects, next)) {
+    play(next, options);
+  } else {
+    show(next, options);
+  }
+}
+
 document.addEventListener('click', (event) => {
   const button = event.target.closest('button[data-to]');
   if (!button) return;
   const next = button.dataset.to;
   if (button.id === 'cover-button' && current === 'cover') return;
-  const options = {
+  const isBack = button.dataset.nav === 'back';
+  advanceTo(next, {
     keyboard: event.detail === 0,
     keepControl: actions.contains(button),
+    allowEffect: actions.contains(button) || button.id === 'cover-art',
+    isBack,
     historyMode: 'push',
-  };
-  if (options.keepControl && Object.hasOwn(effects, next)) play(next, options);
-  else show(next, options);
+  });
+});
+
+// Interactive stage click: sparkle burst + advance on single-path scenes (or pulse choices)
+stage.addEventListener('click', (event) => {
+  if (performance.now() < suppressStageClickUntil) return;
+  if (event.target.closest('button') || playing || current === 'tree') return;
+  spawnSparkles(event.clientX, event.clientY);
+  playUiChime('sparkle');
+  const scene = scenes[current];
+  if (!scene) return;
+  if (scene.actions.length === 1 && current !== 'cover' && current !== 'doorstep') {
+    advanceTo(scene.actions[0][1], {
+      keepControl: false,
+      allowEffect: true,
+      isBack: false,
+      historyMode: 'push',
+    });
+  } else if (scene.actions.length > 1) {
+    actions.classList.remove('nudge');
+    requestAnimationFrame(() => actions.classList.add('nudge'));
+  }
+});
+
+// Subtle pointer parallax on stage snow
+stage.addEventListener('pointermove', (event) => {
+  if (!snow || reducedMotion.matches || event.pointerType === 'touch') return;
+  const rect = stage.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  const nx = (event.clientX - rect.left) / rect.width - 0.5;
+  const ny = (event.clientY - rect.top) / rect.height - 0.5;
+  snow.style.setProperty('--px', (-nx * 16).toFixed(1) + 'px');
+  snow.style.setProperty('--py', (-ny * 12).toFixed(1) + 'px');
+});
+stage.addEventListener('pointerleave', () => {
+  if (!snow) return;
+  snow.style.setProperty('--px', '0px');
+  snow.style.setProperty('--py', '0px');
 });
 
 // Keyboard shortcuts (Left/Right arrows outside form inputs)
@@ -504,12 +760,16 @@ document.addEventListener('keydown', (event) => {
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
   if (current === 'tree') return;
   if (event.key === 'ArrowRight') {
-    const primary = actions.querySelector('button[data-to]');
+    const primary = actions.querySelector('button.primary[data-to]');
     if (!primary || playing) return;
     event.preventDefault();
-    const next = primary.dataset.to;
-    if (Object.hasOwn(effects, next)) play(next, { keyboard: true, keepControl: true, historyMode: 'push' });
-    else show(next, { keyboard: true, keepControl: true, historyMode: 'push' });
+    advanceTo(primary.dataset.to, {
+      keyboard: true,
+      keepControl: true,
+      allowEffect: true,
+      isBack: false,
+      historyMode: 'push',
+    });
   } else if (event.key === 'ArrowLeft') {
     if (current !== 'cover' && !playing) {
       event.preventDefault();
@@ -539,19 +799,22 @@ stage.addEventListener('touchend', (event) => {
   const dx = event.changedTouches[0].clientX - touchStartX;
   const dy = event.changedTouches[0].clientY - touchStartY;
   if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+  suppressStageClickUntil = performance.now() + 260;
   if (dx < 0) {
-    const primary = actions.querySelector('button[data-to]');
+    const primary = actions.querySelector('button.primary[data-to]');
     if (!primary) return;
-    const next = primary.dataset.to;
-    if (Object.hasOwn(effects, next)) play(next, { keepControl: false, historyMode: 'push' });
-    else show(next, { keepControl: false, historyMode: 'push' });
+    advanceTo(primary.dataset.to, {
+      keepControl: false,
+      allowEffect: true,
+      isBack: false,
+      historyMode: 'push',
+    });
   } else if (current !== 'cover') {
     history.back();
   }
 }, { passive: true });
 
 // Snowflakes inside stage
-const snow = document.querySelector('.snow');
 for (let n = 0; n < 20; n++) {
   const flake = document.createElement('i');
   flake.className = 'flake';
@@ -564,19 +827,88 @@ for (let n = 0; n < 20; n++) {
 
 warmPictures('cover');
 
-sound.addEventListener('click', () => {
-  const open = songPlayer.hidden;
-  songPlayer.hidden = !open;
-  sound.setAttribute('aria-expanded', String(open));
-  sound.querySelector('span').textContent = open ? '关闭音乐' : '开启音乐';
-  if (open) {
-    songEmbed.after(songEmbed.content.cloneNode(true));
-    const ctx = ensureAudio();
-    if (ctx && volume) volume.gain.setTargetAtTime(0.14, ctx.currentTime, 0.04);
-  } else {
-    songPlayer.querySelector('iframe')?.remove();
+const TARGET_MUSIC_VOLUME = 0.36;
+const MUSIC_FADE_MS = 800;
+let fadeFrame = 0;
+let musicChosen = false;
+
+function cancelMusicFade() {
+  cancelAnimationFrame(fadeFrame);
+  fadeFrame = 0;
+}
+
+function fadeInMusic() {
+  if (!songPlayer) return;
+  cancelMusicFade();
+  if (reducedMotion.matches) {
+    songPlayer.volume = TARGET_MUSIC_VOLUME;
+    return;
+  }
+  const start = performance.now();
+  const initial = Math.min(TARGET_MUSIC_VOLUME, songPlayer.volume || 0);
+  function tick(now) {
+    if (songPlayer.paused || songPlayer.error) {
+      fadeFrame = 0;
+      return;
+    }
+    const t = Math.max(0, Math.min(1, (now - start) / MUSIC_FADE_MS));
+    const eased = 1 - Math.pow(1 - t, 3);
+    songPlayer.volume = Math.max(0, Math.min(1, initial + (TARGET_MUSIC_VOLUME - initial) * eased));
+    if (t < 1) fadeFrame = requestAnimationFrame(tick);
+    else fadeFrame = 0;
+  }
+  fadeFrame = requestAnimationFrame(tick);
+}
+
+function updateMusic() {
+  if (!sound || !songPlayer) return;
+  const isPlaying = !songPlayer.paused && !songPlayer.error;
+  sound.setAttribute('aria-pressed', String(isPlaying));
+  sound.querySelector('span').textContent = isPlaying ? '暂停音乐' : '播放音乐';
+}
+
+function startMusic() {
+  if (!songPlayer) return;
+  if (musicError) musicError.hidden = true;
+  if (songPlayer.error) songPlayer.load();
+  songPlayer.volume = reducedMotion.matches ? TARGET_MUSIC_VOLUME : 0;
+  songPlayer.play().catch((error) => {
+    if (error.name !== 'AbortError') {
+      if (musicError) musicError.hidden = false;
+      updateMusic();
+    }
+  });
+  ensureAudio();
+}
+
+songPlayer?.addEventListener('playing', () => {
+  updateMusic();
+  if (songPlayer.volume < TARGET_MUSIC_VOLUME - 0.01) {
+    fadeInMusic();
   }
 });
+songPlayer?.addEventListener('pause', () => {
+  cancelMusicFade();
+  updateMusic();
+});
+songPlayer?.addEventListener('error', () => {
+  cancelMusicFade();
+  if (musicError) musicError.hidden = false;
+  updateMusic();
+});
+
+sound?.addEventListener('click', () => {
+  musicChosen = true;
+  if (!songPlayer) return;
+  if (songPlayer.paused || songPlayer.error) startMusic();
+  else songPlayer.pause();
+});
+
+document.addEventListener('click', (event) => {
+  if (musicChosen || !event.target.closest('[data-to]:not([data-to="cover"]), #light-tree')) return;
+  musicChosen = true;
+  startMusic();
+}, true);
 
 // History & deep-link routing
 window.addEventListener('popstate', (event) => {

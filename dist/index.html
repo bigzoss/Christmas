@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f0e4">
+  <meta name="theme-color" content="#faf5eb">
   <meta name="description" content="月黑风高，两个小土豆冻得直哆嗦。一部可以点着看的圣诞漫画。">
   <meta property="og:type" content="website">
   <meta property="og:title" content="两个小土豆，蹬回家了">
@@ -13,30 +13,40 @@
   <title>两个小土豆，蹬回家了</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/cover.webp" as="image">
-  <link rel="stylesheet" href="style.css?v=4">
-  <script type="module" src="story.js?v=4"></script>
+  <link rel="stylesheet" href="style.css?v=10">
+  <script type="module" src="story.js?v=11"></script>
 </head>
-<body>
+<body data-scene="cover">
   <div class="page">
     <header class="masthead">
       <button class="brand" id="cover-button" type="button" data-to="cover" aria-label="两个小土豆，返回封面">
-        <span class="brand-mark" aria-hidden="true">✳</span><span>两个小土豆</span>
+        <img class="ui-icon brand-icon" src="assets/icons/icon-holly.svg" alt="" width="28" height="28" aria-hidden="true">
+        <span>两个小土豆</span>
       </button>
-      <button class="sound" id="sound-button" type="button" aria-expanded="false" aria-controls="song-player">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path class="sound-off" d="m16 10 5 5m0-5-5 5"/><path class="sound-on" d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg>
-        <span>开启音乐</span>
-      </button>
-      <div id="song-player" class="song-player" hidden>
-        <template id="song-embed">
-          <iframe title="网易云音乐播放器 · 李荣浩《我不难过》" src="https://music.163.com/outchain/player?type=2&amp;id=3469027121&amp;auto=1&amp;height=66" width="330" height="86" allow="autoplay" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-        </template>
-        <a href="https://y.qq.com/n/ryqq_v2/songDetail/749575969" target="_blank" rel="noopener noreferrer">在 QQ 音乐收听</a>
+      <div class="masthead-tools">
+        <button class="tool-btn" id="font-size-button" type="button" aria-pressed="false" aria-label="切换大字阅读模式">大字</button>
+        <button class="tool-btn" id="sfx-button" type="button" aria-pressed="true" aria-label="切换交互音效">
+          <img class="ui-icon tool-icon" src="assets/icons/icon-bell.svg" alt="" width="16" height="16" aria-hidden="true">
+          <span>音效</span>
+        </button>
+        <button class="sound" id="sound-button" type="button" aria-pressed="false" aria-label="背景音乐，林晗英《一庭梧桐》" aria-controls="song-player">
+          <i aria-hidden="true"></i>
+          <b>一庭梧桐<small>林晗英</small></b>
+          <span>播放音乐</span>
+        </button>
       </div>
+      <div class="reading-progress" aria-hidden="true"><span id="progress-fill"></span></div>
     </header>
+    <audio id="song-player" src="assets/music.mp3?v=10" loop preload="none"></audio>
+    <div id="music-error" class="music-error" role="status" hidden>音乐加载失败，请点击右上角重试。</div>
     <main id="main">
       <section class="spread" aria-labelledby="title">
         <header class="scene-heading">
-          <p class="kicker"><span id="kicker">圣诞互动漫画</span><span id="caption">平安夜</span></p>
+          <p class="kicker">
+            <span id="kicker">December 24th</span>
+            <span id="caption">平安夜限定故事</span>
+            <span id="scene-progress" class="scene-progress">主线 1 / 9</span>
+          </p>
           <h1 id="title" tabindex="-1">两个小土豆，<br><em>蹬回家了</em></h1>
         </header>
         <figure class="picture">
@@ -47,28 +57,30 @@
             <div class="snow" aria-hidden="true"></div>
             <div class="gust-lines" aria-hidden="true"><i></i><i></i><i></i></div>
             <div class="window-glow" aria-hidden="true"></div>
+            <div id="stage-sparkles" class="stage-sparkles" aria-hidden="true"></div>
             <div id="impact" class="impact" aria-hidden="true" hidden></div>
             <div id="dialogue" class="dialogue" hidden></div>
+            <span id="stage-cue" class="stage-cue" aria-hidden="true" hidden>点击画面继续 ›</span>
             <button type="button" id="cover-art" class="cover-art" data-to="wind" aria-label="点击封面插画开始阅读"></button>
             <div id="fare" class="fare" hidden aria-label="漫画罚单，50元"><span>平安夜罚单</span><strong>¥50</strong></div>
-            <button type="button" id="window-button" class="window-button" data-to="tree" aria-label="点亮画里的窗灯" hidden>点亮窗灯</button>
+            <button type="button" id="window-button" class="window-button" data-to="tree" aria-label="点亮画里的窗灯" hidden>
+              <img class="ui-icon btn-icon" src="assets/icons/icon-lantern.svg" alt="" width="18" height="18" aria-hidden="true">
+              <span>点亮窗灯</span>
+            </button>
           </div>
+          <div class="stamp" aria-hidden="true">MERRY<br><strong>12 · 24</strong><br>CHRISTMAS</div>
         </figure>
         <div class="reading">
           <div id="story-copy" class="story-copy"><p>路灯底下，两个人冻得直跺脚。<br>她往他身边挪了半步，他也挪了半步。</p></div>
-          <details id="dedication" class="dedication" hidden>
-            <summary>为祝福署名 <small>选填</small></summary>
-            <div>
-              <label>送给谁<input id="recipient" maxlength="20" placeholder="小土豆" type="text"></label>
-              <label>谁送的<input id="sender" maxlength="20" placeholder="另一只小土豆" type="text"></label>
-            </div>
-            <button type="button" id="copy-dedication-link" class="button secondary dedication-share">复制专属链接送给 TA</button>
-          </details>
+          <div id="branch-hint" class="branch-hint" hidden></div>
           <div id="actions" class="actions"><button type="button" class="button primary" data-to="wind">翻开漫画</button></div>
           <p class="status" id="status" role="status"></p>
         </div>
       </section>
       <section id="tree-ending" aria-label="圣诞树祝福" hidden>
+        <div id="tree-backdrop" class="tree-backdrop" aria-hidden="true"></div>
+        <div id="tree-sky" class="tree-sky" aria-hidden="true"></div>
+        <p id="tree-kicker" class="tree-kicker" aria-hidden="true"><span>✦</span> MERRY CHRISTMAS · 平安夜 <span>✦</span></p>
         <button type="button" id="light-tree" aria-label="点亮圣诞树" aria-describedby="tree-invitation">
           <span class="tree-art">
             <img id="winter-fir" alt="整棵深绿色圣诞树，枝头落着薄雪，挂着红球和一颗树顶星。" width="1024" height="1024" draggable="false">
@@ -76,9 +88,15 @@
           </span>
           <canvas id="tree-particles" aria-hidden="true"></canvas>
           <img id="tree-still" alt="星光粒子圣诞树，银白与暖金光点勾勒出层叠松枝与树顶星芒。" width="1024" height="1024" hidden>
-          <span id="tree-invitation">最后这盏灯，留给你来开。</span>
+          <span id="tree-invitation">
+            <span class="invite-main">
+              <img class="ui-icon invite-icon" src="assets/icons/icon-lantern.svg" alt="" width="20" height="20" aria-hidden="true">
+              <span class="invite-text">最后这盏灯，留给你来开。</span>
+            </span>
+            <span class="invite-sub">轻点圣诞树 · 点亮平安夜星光</span>
+          </span>
         </button>
-        <p id="tree-hint" hidden>🖐️ 张手星海 · ✊ 握拳雪橇筑树 · ✌️ 召唤雪橇</p>
+        <p id="tree-hint" hidden>点树顶星许愿 · 拖拽/←→旋转 · 🖐️张手星海 · ✊握拳筑树</p>
         <div id="winter-letter" aria-live="polite" aria-atomic="false">
           <h1 id="winter-salute"></h1>
           <div id="winter-lines" hidden>
@@ -87,12 +105,30 @@
             <p id="winter-signature"></p>
           </div>
           <div id="tree-controls" class="tree-controls" hidden>
-            <button type="button" id="mode-tree" class="tree-pill active-pill" aria-pressed="true">星光圣诞树</button>
-            <button type="button" id="mode-sleigh" class="tree-pill" aria-pressed="false">麋鹿雪橇</button>
-            <button type="button" id="mode-gallery" class="tree-pill" aria-pressed="false">回忆星海</button>
-            <button type="button" id="toggle-gesture" class="tree-pill" aria-pressed="false">开启手势控制</button>
-            <button type="button" id="share-tree" class="tree-pill">复制专属链接送给 TA</button>
-            <button type="button" id="replay-comic" class="tree-pill">重看漫画</button>
+            <button type="button" id="mode-tree" class="tree-pill active-pill" aria-pressed="true">
+              <img class="ui-icon pill-icon" src="assets/icons/icon-tree.svg" alt="" width="19" height="19" aria-hidden="true">
+              <span class="pill-label">星光圣诞树</span>
+            </button>
+            <button type="button" id="mode-sleigh" class="tree-pill" aria-pressed="false">
+              <img class="ui-icon pill-icon" src="assets/icons/icon-sleigh.svg" alt="" width="19" height="19" aria-hidden="true">
+              <span class="pill-label">麋鹿雪橇</span>
+            </button>
+            <button type="button" id="mode-gallery" class="tree-pill" aria-pressed="false">
+              <img class="ui-icon pill-icon" src="assets/icons/icon-sparkle.svg" alt="" width="19" height="19" aria-hidden="true">
+              <span class="pill-label">回忆星海</span>
+            </button>
+            <button type="button" id="toggle-gesture" class="tree-pill" aria-pressed="false">
+              <img class="ui-icon pill-icon" src="assets/icons/icon-hand.svg" alt="" width="19" height="19" aria-hidden="true">
+              <span class="pill-label">开启手势控制</span>
+            </button>
+            <button type="button" id="shuffle-blessing" class="tree-pill">
+              <img class="ui-icon pill-icon" src="assets/icons/icon-sparkle.svg" alt="" width="19" height="19" aria-hidden="true">
+              <span class="pill-label">换一句祝福</span>
+            </button>
+            <button type="button" id="replay-comic" class="tree-pill">
+              <img class="ui-icon pill-icon" src="assets/icons/icon-letter.svg" alt="" width="19" height="19" aria-hidden="true">
+              <span class="pill-label">重看漫画</span>
+            </button>
           </div>
           <p id="tree-status" class="tree-status" role="status"></p>
         </div>
@@ -103,24 +139,55 @@
             <span id="gesture-badge" class="gesture-badge">等待手势</span>
           </div>
           <div class="gesture-loop" aria-label="手势闭环状态">
-            <span id="loop-sleigh">🦌 雪橇</span>
+            <span id="loop-sleigh">
+              <img class="ui-icon loop-icon" src="assets/icons/icon-sleigh.svg" alt="" width="15" height="15" aria-hidden="true">雪橇
+            </span>
             <span class="loop-arrow" aria-hidden="true">→</span>
-            <span id="loop-tree">🎄 树</span>
+            <span id="loop-tree">
+              <img class="ui-icon loop-icon" src="assets/icons/icon-tree.svg" alt="" width="15" height="15" aria-hidden="true">树
+            </span>
             <span class="loop-arrow" aria-hidden="true">→</span>
-            <span id="loop-gallery">✨ 星海</span>
+            <span id="loop-gallery">
+              <img class="ui-icon loop-icon" src="assets/icons/icon-sparkle.svg" alt="" width="15" height="15" aria-hidden="true">星海
+            </span>
           </div>
           <p id="gesture-next-tip" class="gesture-legend">🖐️ 张手绽放星海 · ✊ 握拳雪橇筑树</p>
         </aside>
       </section>
       <nav class="chapters" aria-label="漫画章节">
-        <button type="button" data-to="cover" aria-current="step">封面</button>
-        <button type="button" data-to="wind">大风</button>
-        <button type="button" data-to="kiss">吧唧</button>
-        <button type="button" data-to="pedal">单车</button>
-        <button type="button" data-to="home">回家</button>
+        <button type="button" data-to="cover" aria-current="step">
+          <img class="ui-icon chapter-icon" src="assets/icons/icon-lantern.svg" alt="" width="22" height="22" aria-hidden="true">
+          <span class="chapter-label">封面</span>
+        </button>
+        <button type="button" data-to="wind">
+          <img class="ui-icon chapter-icon" src="assets/icons/icon-scarf.svg" alt="" width="22" height="22" aria-hidden="true">
+          <span class="chapter-label">大风</span>
+        </button>
+        <button type="button" data-to="kiss">
+          <img class="ui-icon chapter-icon" src="assets/icons/icon-heart.svg" alt="" width="22" height="22" aria-hidden="true">
+          <span class="chapter-label">吧唧</span>
+        </button>
+        <button type="button" data-to="pedal">
+          <img class="ui-icon chapter-icon" src="assets/icons/icon-bike.svg" alt="" width="22" height="22" aria-hidden="true">
+          <span class="chapter-label">单车</span>
+        </button>
+        <button type="button" data-to="home">
+          <img class="ui-icon chapter-icon" src="assets/icons/icon-house.svg" alt="" width="22" height="22" aria-hidden="true">
+          <span class="chapter-label">回家</span>
+        </button>
       </nav>
+      <p class="reading-tip">轻点画框 · 左右滑动 · 方向键翻页</p>
     </main>
-    <footer><span>送给一起回家的人</span><span lang="en">Merry Christmas</span></footer>
+    <footer>
+      <span class="footer-note">
+        <img class="ui-icon footer-icon" src="assets/icons/icon-holly.svg" alt="" width="18" height="18" aria-hidden="true">
+        <span>送给一起回家的人</span>
+      </span>
+      <span class="footer-note" lang="en">
+        <img class="ui-icon footer-icon" src="assets/icons/icon-sparkle.svg" alt="" width="18" height="18" aria-hidden="true">
+        <span>Merry Christmas</span>
+      </span>
+    </footer>
   </div>
 </body>
 </html>

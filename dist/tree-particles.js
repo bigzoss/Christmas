@@ -683,10 +683,10 @@ export function createTreeParticles(canvas, { memories = [] } = {}) {
       ctx.clearRect(0, 0, 320, 250);
       ctx.save();
       roundedRectPath(ctx, 4, 4, 312, 242, 16);
-      ctx.fillStyle = 'rgba(13, 24, 46, 0.92)';
+      ctx.fillStyle = 'rgba(24, 23, 36, 0.92)';
       ctx.fill();
       ctx.lineWidth = 2.5;
-      ctx.strokeStyle = 'rgba(255, 224, 184, 0.88)';
+      ctx.strokeStyle = 'rgba(255, 226, 178, 0.9)';
       ctx.stroke();
 
       const fx = 12, fy = 12, fw = 296, fh = 196;
@@ -845,6 +845,7 @@ export function createTreeParticles(canvas, { memories = [] } = {}) {
       sleighDive = 0,
       orbitX = 0,
       orbitY = 0,
+      starFlare = 0,
     } = {}
   ) {
     const ratio = Math.min(devicePixelRatio || 1, 2);
@@ -878,10 +879,12 @@ export function createTreeParticles(canvas, { memories = [] } = {}) {
 
     const starShow = smoothstep(0.84, 1.0, build) * (1.0 - 0.72 * spread) * (1.0 - sleighMix);
     const twinkle = 1.0 + 0.14 * Math.sin(time * 3.1) + 0.06 * Math.cos(time * 5.7);
-    haloMat.opacity = starShow * 0.78;
-    apexMat.opacity = starShow * 0.98;
-    halo.scale.setScalar(1.65 * twinkle * (0.4 + 0.6 * starShow));
-    apex.scale.setScalar(1.38 * twinkle * (0.4 + 0.6 * starShow));
+    const flareBoost = 1.0 + starFlare * 0.9;
+    haloMat.opacity = Math.min(1.0, starShow * (0.78 + starFlare * 0.22));
+    apexMat.opacity = Math.min(1.0, starShow * 0.98);
+    halo.scale.setScalar(1.65 * twinkle * flareBoost * (0.4 + 0.6 * starShow));
+    apex.scale.setScalar(1.38 * twinkle * (1.0 + starFlare * 1.05) * (0.4 + 0.6 * starShow));
+    apexMat.rotation = time * 0.22 + starFlare * 1.2;
     halo.visible = starShow > 0.01;
     apex.visible = starShow > 0.01;
 

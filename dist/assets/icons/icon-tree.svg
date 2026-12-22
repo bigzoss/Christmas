@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="tree-starlight" x1="32" y1="12" x2="32" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f7fbff"/>
+      <stop offset="0.45" stop-color="#9ec8ff"/>
+      <stop offset="1" stop-color="#5d94dc"/>
+    </linearGradient>
+    <radialGradient id="tree-apex" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#fffdf2"/>
+      <stop offset="0.55" stop-color="#ffe093" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#ffe093" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- Star topper halo -->
+  <circle cx="32" cy="12" r="10" fill="url(#tree-apex)"/>
+  <!-- Concentric ripple base -->
+  <ellipse cx="32" cy="54.5" rx="20" ry="4" fill="none" stroke="#9ec8ff" stroke-width="1.5" opacity="0.7"/>
+  <ellipse cx="32" cy="54.5" rx="13" ry="2.4" fill="none" stroke="#ffe0a3" stroke-width="1.4" opacity="0.8"/>
+  <!-- Tiered starlight pine silhouette -->
+  <path d="M32 14 L41 25 L36 25 L46 36 L40 36 L51 49 C40 52 24 52 13 49 L24 36 L18 36 L28 25 L23 25 Z" fill="url(#tree-starlight)" stroke="#23416e" stroke-width="1.7" stroke-linejoin="round"/>
+  <!-- Helical golden garland -->
+  <path d="M24 27 Q33 30 39 27 M20 38 Q32 42 44 38 M17 48 Q32 52 48 48" fill="none" stroke="#ffe4a6" stroke-width="2" stroke-linecap="round"/>
+  <!-- Tiny star dots -->
+  <circle cx="30" cy="23" r="1.4" fill="#fffdf5"/>
+  <circle cx="37" cy="33" r="1.5" fill="#fff4cf"/>
+  <circle cx="25" cy="43" r="1.5" fill="#fffdf5"/>
+  <circle cx="40" cy="45" r="1.4" fill="#ffd9e8"/>
+  <!-- 4-point star topper -->
+  <path d="M32 4 L34.2 9.8 L40 12 L34.2 14.2 L32 20 L29.8 14.2 L24 12 L29.8 9.8 Z" fill="#fffbe6" stroke="#c89232" stroke-width="1.2" stroke-linejoin="round"/>
+</svg>
