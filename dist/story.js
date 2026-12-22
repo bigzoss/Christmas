@@ -1,4 +1,4 @@
-import { createTreeEnding } from './tree.js?v=11';
+import { createTreeEnding } from './tree.js?v=12';
 
 const pictures = {
   cover: ['cover.webp', '雪夜的路灯下，两人裹着围巾，站在一辆薄荷绿单车旁。'],
