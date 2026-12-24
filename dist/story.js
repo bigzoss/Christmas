@@ -113,7 +113,7 @@ const scenes = {
   },
   fall: {
     title: '<em>哎哟。</em>',
-    copy: '<p>他追上来的时候，车轮还在转。她坐在雪里，想起一件事。</p>' + speech('她', '坏了，我两三年没骑了。'),
+    copy: '<p>他追上来的时候，车轮还在转。她坐在雪里，想起一件事。</p>' + speech('她', '坏了，我太久没骑了。'),
     pic: 'fall',
     caption: '雪路上',
     chapter: 'pedal',
