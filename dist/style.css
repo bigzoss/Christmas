@@ -642,6 +642,7 @@ html[data-text-size="large"] #winter-lines p { font-size: clamp(1.12rem, 2.8vw, 
   width: 48px; height: 1px;
   background: linear-gradient(90deg, transparent, #ffe0a388, transparent);
 }
+.music-credit { margin-top: 12px; font: .875rem/1.7 var(--sans); color: #d9cbb6; }
 #winter-lines.blessing-refresh { animation: copy-in .35s ease-out both; }
 
 .tree-controls {
